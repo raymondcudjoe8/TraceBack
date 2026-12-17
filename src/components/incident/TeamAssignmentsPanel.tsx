@@ -108,7 +108,7 @@ export function TeamAssignmentsPanel({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error ?? "Failed to update team report");
+        setErrorMsg(data.error ?? "Could not update team report.");
         return;
       }
       onRefresh();
@@ -124,11 +124,7 @@ export function TeamAssignmentsPanel({
     onRefresh();
   };
 
-  const updateDraft = (
-    id: string,
-    field: keyof TeamDraft,
-    value: string
-  ) => {
+  const updateDraft = (id: string, field: keyof TeamDraft, value: string) => {
     setDrafts((prev) => ({
       ...prev,
       [id]: {
@@ -154,61 +150,61 @@ export function TeamAssignmentsPanel({
 
   return (
     <div className="space-y-6">
-      {/* Incident Manager Oversight Banner */}
-      <section className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-xs space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-emerald-100 pb-4">
+      {/* Incident Manager Oversight Section */}
+      <section className="rounded-lg border border-success bg-surface p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-              <Crown className="h-3.5 w-3.5 text-emerald-600" />
-              Incident Manager Final Review &amp; Oversight
-            </div>
-            <h2 className="text-base font-semibold text-slate-900">
-              Assigned Teams Report Here for Incident Manager Sign-Off
+            <h2 className="text-lg font-bold text-ink flex items-center gap-2">
+              <Crown className="h-5 w-5 text-success" strokeWidth={1.75} />
+              Incident Manager final review
             </h2>
-            <p className="text-xs text-slate-600">
-              Overseeing Incident Manager:{" "}
-              <strong className="font-semibold text-blue-900">
+            <p className="measure-prose text-sm text-ink-muted">
+              Overseen by{" "}
+              <strong className="font-semibold text-ink">
                 {incident.incidentManager?.name ?? "Unassigned"}
-              </strong>{" "}
-              · Every assigned team documents what happened at their end, then submits for final review.
+              </strong>
+              . Every assigned team records what happened at their end, then submits for Incident Manager approval.
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 shrink-0">
-            <div className="rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-2 text-center">
-              <div className="text-[11px] font-medium text-blue-700">
+            <div className="rounded-md bg-surface-subtle px-3.5 py-2.5 text-center">
+              <div className="text-xs font-medium text-ink-muted">
                 Submitted
               </div>
-              <div className="text-base font-bold tabular-nums text-blue-950">
+              <div className="text-base font-bold tabular-nums text-ink">
                 {submittedOrApproved}/{incident.teamAssignments.length}
               </div>
             </div>
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-center">
-              <div className="text-[11px] font-medium text-emerald-700">
-                IM Approved
+            <div className="rounded-md bg-success-soft px-3.5 py-2.5 text-center">
+              <div className="text-xs font-medium text-success">
+                IM approved
               </div>
-              <div className="text-base font-bold tabular-nums text-emerald-900">
+              <div className="text-base font-bold tabular-nums text-success">
                 {approvedTeams}/{incident.teamAssignments.length}
               </div>
             </div>
-            <div className="rounded-xl border border-blue-100 bg-white px-3 py-2 text-center">
-              <div className="text-[11px] font-medium text-slate-500">
-                Open Threads
+            <div className="rounded-md bg-surface-subtle px-3.5 py-2.5 text-center">
+              <div className="text-xs font-medium text-ink-muted">
+                Open threads
               </div>
-              <div className="text-base font-bold tabular-nums text-slate-900">
+              <div className="text-base font-bold tabular-nums text-ink">
                 {openComments}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Manager Notes & Finalize Controls */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-end">
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Incident Manager Oversight Summary / Final Verdict
+            <label
+              htmlFor="manager-verdict-notes"
+              className="block text-sm font-semibold text-ink mb-1.5"
+            >
+              Incident Manager oversight summary
             </label>
             <textarea
+              id="manager-verdict-notes"
               rows={2}
               value={managerNotes}
               disabled={!isManager}
@@ -220,14 +216,14 @@ export function TeamAssignmentsPanel({
               }}
               placeholder={
                 isManager
-                  ? "Record oversight notes across Network, Database, Cloud, and Support submissions..."
-                  : "Only the Incident Manager can edit the final oversight verdict."
+                  ? "Summarize cross-team findings and confirm readiness before finalizing"
+                  : "Only the Incident Manager can edit the final oversight summary."
               }
-              className="w-full rounded-xl border border-blue-200 bg-blue-50/20 p-2.5 text-xs text-slate-800 focus:border-blue-600 focus:bg-white focus:outline-none disabled:bg-slate-50 disabled:text-slate-500"
+              className="w-full rounded-sm border border-line-strong bg-surface p-3 text-sm text-ink focus:border-accent focus:outline-none disabled:bg-surface-subtle disabled:text-ink-muted"
             />
           </div>
 
-          <div className="flex flex-wrap lg:flex-col gap-2">
+          <div className="flex flex-col gap-2">
             {isManager ? (
               <>
                 <button
@@ -239,21 +235,21 @@ export function TeamAssignmentsPanel({
                     })
                   }
                   disabled={incident.status === "FINALIZED"}
-                  className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-50"
+                  className="tb-interactive w-full inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-success px-4 py-2.5 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-50"
                 >
-                  <ShieldCheck className="h-4 w-4" />
+                  <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
                   {incident.status === "FINALIZED"
-                    ? "PIR Finalized by Incident Manager"
-                    : "Approve & Finalize PIR"}
+                    ? "Finalized by Incident Manager"
+                    : "Approve and finalize PIR"}
                 </button>
                 {incident.status === "FINALIZED" && (
                   <button
                     type="button"
                     onClick={() => onPatchIncident({ status: "IN_REVIEW" })}
-                    className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50"
+                    className="tb-interactive w-full inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
                   >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Reopen for Manager Review
+                    <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    Reopen for manager review
                   </button>
                 )}
               </>
@@ -262,43 +258,46 @@ export function TeamAssignmentsPanel({
                 type="button"
                 onClick={() => onPatchIncident({ status: "IN_REVIEW" })}
                 disabled={incident.status !== "DRAFT"}
-                className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-50"
+                className="tb-interactive w-full inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
               >
-                <Send className="h-4 w-4" />
+                <Send className="h-4 w-4" strokeWidth={1.75} />
                 {incident.status === "DRAFT"
                   ? "Send to Incident Manager"
                   : incident.status === "FINALIZED"
                     ? "Finalized by Incident Manager"
-                    : "In Incident Manager Review"}
+                    : "In Incident Manager review"}
               </button>
             )}
           </div>
         </div>
 
         {errorMsg && (
-          <div className="rounded-xl border border-blue-700 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-900">
+          <div
+            role="alert"
+            className="rounded-sm border border-danger bg-surface-subtle px-3.5 py-2.5 text-xs font-semibold text-danger"
+          >
             {errorMsg}
           </div>
         )}
       </section>
 
-      {/* Assign Additional Team Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-4">
+      {/* Assign Additional Team Controls */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
         <div className="flex items-center gap-2">
-          <Users className="h-4 w-4 text-blue-600" />
-          <span className="text-sm font-semibold text-slate-900">
-            Assigned Team Post-Incident Reports ({incident.teamAssignments.length})
-          </span>
+          <Users className="h-4 w-4 text-ink-muted" strokeWidth={1.75} />
+          <h3 className="text-base font-bold text-ink">
+            Assigned team reports ({incident.teamAssignments.length})
+          </h3>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {unassignedTeams.length > 0 && (
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <select
                 aria-label="Select team to assign"
                 value={newTeam || unassignedTeams[0]}
                 onChange={(e) => setNewTeam(e.target.value)}
-                className="rounded-lg border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800"
+                className="min-h-[44px] rounded-sm border border-line-strong bg-surface px-3 py-2 text-xs font-semibold text-ink"
               >
                 {unassignedTeams.map((t) => (
                   <option key={t} value={t}>
@@ -309,10 +308,10 @@ export function TeamAssignmentsPanel({
               <button
                 type="button"
                 onClick={handleAssignTeam}
-                className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
               >
-                <Plus className="h-3.5 w-3.5" />
-                Assign Team
+                <Plus className="h-3.5 w-3.5" strokeWidth={1.75} />
+                Assign team
               </button>
             </div>
           )}
@@ -320,18 +319,18 @@ export function TeamAssignmentsPanel({
           <button
             type="button"
             onClick={onCreateAction}
-            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50"
+            className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
           >
-            <CheckSquare className="h-3.5 w-3.5" />
-            Add Action Item
+            <CheckSquare className="h-3.5 w-3.5" strokeWidth={1.75} />
+            Add action item
           </button>
         </div>
       </div>
 
-      {/* Team Cards Grid */}
+      {/* Team Cards */}
       {incident.teamAssignments.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-blue-200 bg-white p-10 text-center text-sm text-slate-500">
-          No teams assigned yet. Use &ldquo;Assign Team&rdquo; above to assign Network, Database, Cloud Infrastructure, or Support.
+        <div className="rounded-lg border border-dashed border-line-strong bg-surface p-10 text-center text-sm text-ink-muted">
+          No teams assigned yet. Assign Network, Database, Cloud Infrastructure, or Support above.
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -346,16 +345,16 @@ export function TeamAssignmentsPanel({
             const isSaving = savingId === assignment.id;
 
             return (
-              <div
+              <article
                 key={assignment.id}
-                className="rounded-2xl border border-blue-200/80 bg-white shadow-xs overflow-hidden flex flex-col justify-between"
+                className="rounded-lg border border-line bg-surface overflow-hidden flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 border-b border-blue-100 bg-blue-50/50 px-5 py-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 bg-surface-subtle px-5 py-3.5">
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="text-sm font-bold text-blue-950">
-                        {assignment.teamName} Team
-                      </span>
+                      <h4 className="font-display text-base font-bold text-ink">
+                        {assignment.teamName}
+                      </h4>
                       <TeamStatusBadge status={assignment.status} />
                     </div>
 
@@ -366,7 +365,7 @@ export function TeamAssignmentsPanel({
                         onChange={(e) =>
                           updateDraft(assignment.id, "assigneeId", e.target.value)
                         }
-                        className="rounded-lg border border-blue-200 bg-white px-2 py-1 text-xs text-slate-700"
+                        className="min-h-[38px] rounded-sm border border-line-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink"
                       >
                         <option value="">Unassigned lead</option>
                         {users.map((u) => (
@@ -380,20 +379,24 @@ export function TeamAssignmentsPanel({
                           type="button"
                           onClick={() => handleRemoveTeam(assignment.id)}
                           aria-label={`Remove ${assignment.teamName} team`}
-                          className="rounded p-1 text-slate-400 hover:bg-blue-100 hover:text-blue-800"
+                          className="min-h-[38px] min-w-[38px] flex items-center justify-center rounded-sm text-ink-muted hover:bg-surface hover:text-danger"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <div className="p-5 space-y-3.5">
+                  <div className="p-5 space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold text-blue-950 mb-1">
-                        What Happened at Our End
+                      <label
+                        htmlFor={`what-${assignment.id}`}
+                        className="block text-sm font-semibold text-ink mb-1.5"
+                      >
+                        What happened at our end
                       </label>
                       <textarea
+                        id={`what-${assignment.id}`}
                         rows={3}
                         value={draft.whatHappened}
                         onChange={(e) =>
@@ -403,16 +406,20 @@ export function TeamAssignmentsPanel({
                             e.target.value
                           )
                         }
-                        placeholder={`Describe what ${assignment.teamName} observed (connection drops, logs, blast radius)...`}
-                        className="w-full rounded-xl border border-blue-200 p-2.5 text-xs leading-relaxed text-slate-800 focus:border-blue-600 focus:outline-none"
+                        placeholder={`Document what ${assignment.teamName} observed during the incident`}
+                        className="w-full rounded-sm border border-line-strong bg-surface p-3 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-blue-950 mb-1">
-                        Mitigation &amp; Recovery Steps Taken
+                      <label
+                        htmlFor={`mitigation-${assignment.id}`}
+                        className="block text-sm font-semibold text-ink mb-1.5"
+                      >
+                        Mitigation and recovery taken
                       </label>
                       <textarea
+                        id={`mitigation-${assignment.id}`}
                         rows={2}
                         value={draft.mitigationTaken}
                         onChange={(e) =>
@@ -422,16 +429,20 @@ export function TeamAssignmentsPanel({
                             e.target.value
                           )
                         }
-                        placeholder="Immediate actions taken to restore connectivity or stability..."
-                        className="w-full rounded-xl border border-blue-200 p-2.5 text-xs leading-relaxed text-slate-800 focus:border-blue-600 focus:outline-none"
+                        placeholder="Immediate actions taken to restore service"
+                        className="w-full rounded-sm border border-line-strong bg-surface p-3 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-semibold text-blue-950 mb-1">
-                        Preventive Recommendations
+                      <label
+                        htmlFor={`rec-${assignment.id}`}
+                        className="block text-sm font-semibold text-ink mb-1.5"
+                      >
+                        Preventive recommendations
                       </label>
                       <textarea
+                        id={`rec-${assignment.id}`}
                         rows={2}
                         value={draft.preventiveRecommendations}
                         onChange={(e) =>
@@ -441,19 +452,22 @@ export function TeamAssignmentsPanel({
                             e.target.value
                           )
                         }
-                        placeholder="Guardrails, failover improvements, or monitoring needed..."
-                        className="w-full rounded-xl border border-blue-200 p-2.5 text-xs leading-relaxed text-slate-800 focus:border-blue-600 focus:outline-none"
+                        placeholder="Guardrails, monitoring, or architectural fixes"
+                        className="w-full rounded-sm border border-line-strong bg-surface p-3 text-sm leading-relaxed text-ink focus:border-accent focus:outline-none"
                       />
                     </div>
 
-                    {/* Incident Manager Feedback Section */}
                     {(isManager || draft.managerFeedback) && (
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-3 space-y-1.5">
-                        <label className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-emerald-800">
-                          <Crown className="h-3 w-3 text-emerald-600" />
-                          Incident Manager Review Feedback
+                      <div className="rounded-md bg-success-soft p-3.5 space-y-1.5">
+                        <label
+                          htmlFor={`feedback-${assignment.id}`}
+                          className="flex items-center gap-1.5 text-xs font-semibold text-success"
+                        >
+                          <Crown className="h-3.5 w-3.5" strokeWidth={1.75} />
+                          Incident Manager feedback
                         </label>
                         <textarea
+                          id={`feedback-${assignment.id}`}
                           rows={2}
                           disabled={!isManager}
                           value={draft.managerFeedback}
@@ -464,16 +478,15 @@ export function TeamAssignmentsPanel({
                               e.target.value
                             )
                           }
-                          placeholder="Feedback or approval note from Incident Manager..."
-                          className="w-full rounded-lg border border-emerald-200 bg-white p-2 text-xs text-slate-800 focus:border-emerald-600 focus:outline-none disabled:bg-emerald-50/40"
+                          placeholder="Approval note or requested revisions from the Incident Manager"
+                          className="w-full rounded-sm border border-success bg-surface p-2.5 text-xs text-ink focus:border-accent focus:outline-none disabled:bg-surface-subtle"
                         />
                       </div>
                     )}
                   </div>
                 </div>
 
-                {/* Card Footer Actions */}
-                <div className="border-t border-blue-100 bg-blue-50/30 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="bg-surface-subtle px-5 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
@@ -486,32 +499,32 @@ export function TeamAssignmentsPanel({
                             : undefined
                         )
                       }
-                      className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50 disabled:opacity-50"
+                      className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas disabled:opacity-50"
                     >
-                      <Save className="h-3.5 w-3.5" />
-                      Save Draft
+                      <Save className="h-3.5 w-3.5" strokeWidth={1.75} />
+                      {isSaving ? "Saving…" : "Save draft"}
                     </button>
 
                     <button
                       type="button"
                       disabled={isSaving || !draft.whatHappened.trim()}
                       onClick={() => handleSaveTeam(assignment, "SUBMITTED")}
-                      className="inline-flex items-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+                      className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-40"
                     >
-                      <Send className="h-3.5 w-3.5" />
+                      <Send className="h-3.5 w-3.5" strokeWidth={1.75} />
                       Submit to IM
                     </button>
                   </div>
 
                   {isManager && (
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         disabled={isSaving}
                         onClick={() => handleSaveTeam(assignment, "APPROVED")}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                        className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-success px-3 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-50"
                       >
-                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                         Approve
                       </button>
                       <button
@@ -520,14 +533,14 @@ export function TeamAssignmentsPanel({
                         onClick={() =>
                           handleSaveTeam(assignment, "REVISION_REQUESTED")
                         }
-                        className="inline-flex items-center gap-1 rounded-lg border border-blue-700 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50 disabled:opacity-50"
+                        className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3 py-2 text-xs font-semibold text-ink hover:bg-canvas disabled:opacity-50"
                       >
-                        Request Revision
+                        Request revision
                       </button>
                     </div>
                   )}
                 </div>
-              </div>
+              </article>
             );
           })}
         </div>

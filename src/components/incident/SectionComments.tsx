@@ -64,26 +64,26 @@ export function SectionComments({
   };
 
   return (
-    <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50/40 p-3 space-y-2.5">
+    <div className="mt-3 rounded-md bg-surface-subtle p-3.5 space-y-3">
       {comments.length === 0 ? (
-        <div className="text-xs text-slate-400">
+        <div className="text-xs text-ink-muted">
           No discussion threads here yet. Start a review note below.
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {comments.map((c) => (
             <div
               key={c.id}
-              className={`rounded-xl border p-2.5 text-xs transition-colors ${
+              className={`rounded-sm border p-3 text-xs ${
                 c.resolved
-                  ? "border-blue-100 bg-white/70 opacity-80"
-                  : "border-blue-200 bg-white"
+                  ? "border-line bg-surface/70 opacity-80"
+                  : "border-line bg-surface"
               }`}
             >
-              <div className="flex items-center justify-between gap-2 mb-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">
                   <span
-                    className="h-5 w-5 rounded-full text-[10px] font-semibold text-white flex items-center justify-center"
+                    className="h-6 w-6 rounded-full text-xs font-semibold text-white flex items-center justify-center"
                     style={{ backgroundColor: c.author.avatarColor }}
                   >
                     {c.author.name
@@ -91,13 +91,13 @@ export function SectionComments({
                       .map((p) => p[0])
                       .join("")}
                   </span>
-                  <span className="font-semibold text-slate-800">
+                  <span className="font-semibold text-ink">
                     {c.author.name}
                   </span>
-                  <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700">
+                  <span className="rounded-sm bg-accent-soft px-2 py-0.5 text-xs font-medium text-accent-hover">
                     {c.author.role}
                   </span>
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-xs text-ink-muted tabular-nums">
                     {new Date(c.createdAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -107,26 +107,28 @@ export function SectionComments({
                 <button
                   type="button"
                   onClick={() => toggleResolve(c)}
-                  className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium ${
+                  className={`tb-interactive inline-flex min-h-[34px] items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-semibold ${
                     c.resolved
-                      ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-                      : "bg-blue-50 text-blue-700 hover:bg-blue-100"
+                      ? "bg-success-soft text-success"
+                      : "bg-surface-subtle text-ink hover:bg-accent-soft"
                   }`}
                 >
                   {c.resolved ? (
                     <>
-                      <RotateCcw className="h-3 w-3" />
+                      <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
                       Resolved
                     </>
                   ) : (
                     <>
-                      <CheckCircle2 className="h-3 w-3" />
+                      <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={1.75} />
                       Resolve
                     </>
                   )}
                 </button>
               </div>
-              <p className="text-slate-700 leading-relaxed">{c.body}</p>
+              <p className="measure-prose text-sm text-ink leading-relaxed">
+                {c.body}
+              </p>
             </div>
           ))}
         </div>
@@ -134,23 +136,24 @@ export function SectionComments({
 
       <form onSubmit={handlePost} className="flex items-center gap-2 pt-1">
         <input
+          aria-label="Write a review comment"
           type="text"
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder={
             activeUser
-              ? `Comment as ${activeUser.name} (${activeUser.role})...`
-              : "Add a contextual review comment..."
+              ? `Comment as ${activeUser.name} (${activeUser.role})`
+              : "Add a contextual review comment"
           }
-          className="flex-1 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs focus:border-blue-500 focus:outline-none"
+          className="min-h-[44px] flex-1 rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
         />
         <button
           type="submit"
           disabled={submitting || !body.trim()}
-          className="inline-flex items-center gap-1 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+          className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-40"
         >
-          <Send className="h-3 w-3" />
-          Post
+          <Send className="h-3.5 w-3.5" strokeWidth={1.75} />
+          {submitting ? "Posting…" : "Post note"}
         </button>
       </form>
     </div>

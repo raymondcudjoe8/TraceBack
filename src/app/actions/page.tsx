@@ -50,6 +50,7 @@ export default function GlobalActionsPage() {
   const [newDueDate, setNewDueDate] = useState(() =>
     new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10)
   );
+  const [creating, setCreating] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -89,23 +90,28 @@ export default function GlobalActionsPage() {
   const handleCreateAction = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newIncidentId || !newTitle.trim()) return;
-    const res = await fetch("/api/actions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        incidentId: newIncidentId,
-        title: newTitle.trim(),
-        description: newDescription.trim(),
-        priority: newPriority,
-        ownerId: newOwnerId || activeUser?.id || users[0]?.id,
-        dueDate: new Date(`${newDueDate}T17:00:00Z`).toISOString(),
-      }),
-    });
-    if (res.ok) {
-      setCreateOpen(false);
-      setNewTitle("");
-      setNewDescription("");
-      loadData();
+    setCreating(true);
+    try {
+      const res = await fetch("/api/actions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          incidentId: newIncidentId,
+          title: newTitle.trim(),
+          description: newDescription.trim(),
+          priority: newPriority,
+          ownerId: newOwnerId || activeUser?.id || users[0]?.id,
+          dueDate: new Date(`${newDueDate}T17:00:00Z`).toISOString(),
+        }),
+      });
+      if (res.ok) {
+        setCreateOpen(false);
+        setNewTitle("");
+        setNewDescription("");
+        loadData();
+      }
+    } finally {
+      setCreating(false);
     }
   };
 
@@ -157,45 +163,46 @@ export default function GlobalActionsPage() {
   const verifiedCount = items.filter((i) => i.status === "VERIFIED").length;
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-blue-950">
-            Action Items Tracker
+    <div className="space-y-8 tb-reveal">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+        <div className="space-y-1.5">
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink">
+            Corrective action tracker
           </h1>
-          <p className="text-sm text-slate-600">
-            Verify corrective and preventive follow-ups across all post-incident reviews.
+          <p className="measure-prose text-base text-ink-muted">
+            Monitor overdue items, verify preventive fixes across incidents, and keep owners accountable before reviews close.
           </p>
         </div>
+
         <button
           type="button"
           onClick={() => setCreateOpen(true)}
           disabled={incidents.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          className="tb-interactive inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50 shrink-0"
         >
-          <Plus className="h-4 w-4" />
-          New Action Item
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
+          Add action item
         </button>
       </div>
 
-      {/* Health KPI Cards */}
+      {/* Health Filter Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <button
           type="button"
           onClick={() =>
             setHealthFilter((prev) => (prev === "OVERDUE" ? "ALL" : "OVERDUE"))
           }
-          className={`rounded-2xl border p-4 text-left transition-colors ${
+          className={`tb-interactive min-h-[84px] rounded-md border p-4 text-left ${
             healthFilter === "OVERDUE"
-              ? "border-blue-800 bg-blue-50"
-              : "border-blue-100 bg-white hover:bg-blue-50/40"
+              ? "border-danger bg-surface-subtle"
+              : "border-line bg-surface hover:bg-surface-subtle"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-blue-700">
-            <span>Overdue Tasks</span>
-            <AlertTriangle className="h-4 w-4 text-blue-800" />
+          <div className="flex items-center justify-between text-sm font-medium text-ink-muted">
+            <span>Overdue tasks</span>
+            <AlertTriangle className="h-4 w-4 text-danger" strokeWidth={1.75} />
           </div>
-          <div className="mt-1.5 text-2xl font-bold tabular-nums text-blue-950">
+          <div className="mt-1 text-2xl font-bold tabular-nums text-danger">
             {overdueCount}
           </div>
         </button>
@@ -205,17 +212,17 @@ export default function GlobalActionsPage() {
           onClick={() =>
             setHealthFilter((prev) => (prev === "DUE_SOON" ? "ALL" : "DUE_SOON"))
           }
-          className={`rounded-2xl border p-4 text-left transition-colors ${
+          className={`tb-interactive min-h-[84px] rounded-md border p-4 text-left ${
             healthFilter === "DUE_SOON"
-              ? "border-blue-600 bg-blue-50"
-              : "border-blue-100 bg-white hover:bg-blue-50/40"
+              ? "border-accent bg-accent-soft"
+              : "border-line bg-surface hover:bg-surface-subtle"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-blue-700">
-            <span>Due Within 48h</span>
-            <Clock className="h-4 w-4 text-blue-600" />
+          <div className="flex items-center justify-between text-sm font-medium text-ink-muted">
+            <span>Due within 48h</span>
+            <Clock className="h-4 w-4 text-accent-hover" strokeWidth={1.75} />
           </div>
-          <div className="mt-1.5 text-2xl font-bold tabular-nums text-blue-900">
+          <div className="mt-1 text-2xl font-bold tabular-nums text-accent-hover">
             {dueSoonCount}
           </div>
         </button>
@@ -225,14 +232,14 @@ export default function GlobalActionsPage() {
           onClick={() =>
             setStatusFilter((prev) => (prev === "BLOCKED" ? "ALL" : "BLOCKED"))
           }
-          className={`rounded-2xl border p-4 text-left transition-colors ${
+          className={`tb-interactive min-h-[84px] rounded-md border p-4 text-left ${
             statusFilter === "BLOCKED"
-              ? "border-blue-700 bg-blue-50"
-              : "border-blue-100 bg-white hover:bg-blue-50/40"
+              ? "border-danger bg-surface-subtle"
+              : "border-line bg-surface hover:bg-surface-subtle"
           }`}
         >
-          <div className="text-xs font-medium text-blue-700">Blocked</div>
-          <div className="mt-1.5 text-2xl font-bold tabular-nums text-blue-950">
+          <div className="text-sm font-medium text-ink-muted">Blocked</div>
+          <div className="mt-1 text-2xl font-bold tabular-nums text-ink">
             {blockedCount}
           </div>
         </button>
@@ -242,47 +249,54 @@ export default function GlobalActionsPage() {
           onClick={() =>
             setStatusFilter((prev) => (prev === "VERIFIED" ? "ALL" : "VERIFIED"))
           }
-          className={`rounded-2xl border p-4 text-left transition-colors ${
+          className={`tb-interactive min-h-[84px] rounded-md border p-4 text-left ${
             statusFilter === "VERIFIED"
-              ? "border-emerald-600 bg-emerald-50"
-              : "border-emerald-200 bg-white hover:bg-emerald-50/40"
+              ? "border-success bg-success-soft"
+              : "border-line bg-surface hover:bg-surface-subtle"
           }`}
         >
-          <div className="flex items-center justify-between text-xs font-medium text-emerald-700">
-            <span>Verified Closed</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          <div className="flex items-center justify-between text-sm font-medium text-success">
+            <span>Verified closed</span>
+            <CheckCircle2 className="h-4 w-4 text-success" strokeWidth={1.75} />
           </div>
-          <div className="mt-1.5 text-2xl font-bold tabular-nums text-emerald-700">
+          <div className="mt-1 text-2xl font-bold tabular-nums text-success">
             {verifiedCount}
           </div>
         </button>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between rounded-2xl border border-blue-100 bg-white p-3.5">
+      <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-400" />
+          <label htmlFor="actions-search" className="sr-only">
+            Search action items
+          </label>
+          <Search
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
+            strokeWidth={1.75}
+          />
           <input
-            type="text"
+            id="actions-search"
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search action items or linked incident..."
-            className="w-full rounded-xl border border-blue-100 bg-blue-50/40 pl-9 pr-3 py-2 text-xs focus:bg-white focus:border-blue-500 focus:outline-none"
+            placeholder="Search action items or linked incident key"
+            className="min-h-[44px] w-full rounded-md border border-line-strong bg-surface pl-10 pr-4 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <button
             type="button"
             onClick={() => setOnlyMine((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${
+            className={`tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-semibold ${
               onlyMine
-                ? "border-blue-600 bg-blue-600 text-white"
-                : "border-blue-200 bg-white text-blue-800 hover:bg-blue-50"
+                ? "border-accent bg-accent text-white"
+                : "border-line-strong bg-surface text-ink hover:bg-surface-subtle"
             }`}
           >
-            <UserCheck className="h-3.5 w-3.5" />
-            My Tasks
+            <UserCheck className="h-4 w-4" strokeWidth={1.75} />
+            Assigned to me
           </button>
 
           {!onlyMine && (
@@ -290,9 +304,9 @@ export default function GlobalActionsPage() {
               aria-label="Filter by owner"
               value={ownerFilter}
               onChange={(e) => setOwnerFilter(e.target.value)}
-              className="rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
+              className="min-h-[44px] rounded-md border border-line-strong bg-surface px-3 py-2 text-xs font-medium text-ink"
             >
-              <option value="ALL">All Owners</option>
+              <option value="ALL">All owners</option>
               {users.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.name}
@@ -305,9 +319,9 @@ export default function GlobalActionsPage() {
             aria-label="Filter by status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
+            className="min-h-[44px] rounded-md border border-line-strong bg-surface px-3 py-2 text-xs font-medium text-ink"
           >
-            <option value="ALL">All Statuses</option>
+            <option value="ALL">All statuses</option>
             {ACTION_STATUSES.map((s) => (
               <option key={s} value={s}>
                 {statusLabel(s)}
@@ -319,9 +333,9 @@ export default function GlobalActionsPage() {
             aria-label="Filter by priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value)}
-            className="rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
+            className="min-h-[44px] rounded-md border border-line-strong bg-surface px-3 py-2 text-xs font-medium text-ink"
           >
-            <option value="ALL">All Priorities</option>
+            <option value="ALL">All priorities</option>
             {ACTION_PRIORITIES.map((p) => (
               <option key={p} value={p}>
                 {p}
@@ -345,57 +359,57 @@ export default function GlobalActionsPage() {
                 setOnlyMine(false);
                 setQuery("");
               }}
-              className="text-xs font-semibold text-blue-600 hover:underline px-1"
+              className="min-h-[44px] px-2 text-xs font-semibold text-accent-hover hover:underline"
             >
-              Reset
+              Clear filters
             </button>
           )}
         </div>
       </div>
 
       {/* Actions Table */}
-      <div className="rounded-2xl border border-blue-100 bg-white overflow-hidden">
+      <div className="rounded-lg border border-line bg-surface overflow-hidden">
         {loading ? (
-          <div className="p-10 text-center text-sm text-blue-700">
-            Loading action items...
+          <div className="p-12 text-center text-sm text-ink-muted">
+            Loading action items…
           </div>
         ) : filtered.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-400">
+          <div className="p-12 text-center text-sm text-ink-muted">
             No action items match your current filters.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-blue-100 bg-blue-50/60 text-[11px] font-bold uppercase tracking-wider text-blue-800">
-                  <th className="py-3 px-4">Task</th>
-                  <th className="py-3 px-3">Linked Incident</th>
-                  <th className="py-3 px-3">Priority</th>
-                  <th className="py-3 px-3">Owner</th>
-                  <th className="py-3 px-3">Due / Reminder</th>
-                  <th className="py-3 px-4">Status</th>
+                <tr className="border-b border-line bg-surface-subtle text-xs font-semibold text-ink-muted">
+                  <th className="py-3.5 px-4">Task</th>
+                  <th className="py-3.5 px-3">Linked incident</th>
+                  <th className="py-3.5 px-3">Priority</th>
+                  <th className="py-3.5 px-3">Owner</th>
+                  <th className="py-3.5 px-3">Due date</th>
+                  <th className="py-3.5 px-4">Verification status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-50 text-sm">
+              <tbody className="divide-y divide-line text-sm">
                 {filtered.map((item) => (
-                  <tr key={item.id} className="hover:bg-blue-50/30">
-                    <td className="py-3.5 px-4 max-w-md">
-                      <div className="font-medium text-slate-900">
+                  <tr key={item.id} className="hover:bg-surface-subtle">
+                    <td className="py-4 px-4 max-w-md align-top">
+                      <div className="font-semibold text-ink">
                         {item.title}
                       </div>
                       {item.description && (
-                        <div className="text-xs text-slate-500 mt-0.5 line-clamp-2">
+                        <div className="text-xs text-ink-muted mt-1 line-clamp-2">
                           {item.description}
                         </div>
                       )}
                     </td>
-                    <td className="py-3.5 px-3 whitespace-nowrap">
+                    <td className="py-4 px-3 whitespace-nowrap align-top">
                       {item.incident ? (
                         <Link
                           href={`/incidents/${item.incident.id}`}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50/50 px-2 py-1 text-xs font-medium text-blue-900 hover:border-blue-400 hover:bg-white"
+                          className="inline-flex min-h-[36px] items-center gap-2 rounded-sm border border-line bg-surface-subtle px-2.5 py-1 text-xs font-semibold text-ink hover:border-line-strong"
                         >
-                          <span className="font-mono font-bold">
+                          <span className="font-mono text-accent-hover">
                             {item.incident.incidentKey}
                           </span>
                           <SeverityBadge severity={item.incident.severity} />
@@ -404,19 +418,19 @@ export default function GlobalActionsPage() {
                         "—"
                       )}
                     </td>
-                    <td className="py-3.5 px-3 whitespace-nowrap">
+                    <td className="py-4 px-3 whitespace-nowrap align-top">
                       <PriorityBadge priority={item.priority} />
                     </td>
-                    <td className="py-3.5 px-3 whitespace-nowrap text-xs text-slate-700">
+                    <td className="py-4 px-3 whitespace-nowrap text-sm text-ink align-top">
                       {item.owner?.name ?? "Unassigned"}
                     </td>
-                    <td className="py-3.5 px-3 whitespace-nowrap">
+                    <td className="py-4 px-3 whitespace-nowrap align-top">
                       <DueHealthIndicator
                         dueDate={item.dueDate}
                         status={item.status}
                       />
                     </td>
-                    <td className="py-3.5 px-4 whitespace-nowrap">
+                    <td className="py-4 px-4 whitespace-nowrap align-top">
                       <div className="flex items-center gap-2">
                         <ActionStatusBadge status={item.status} />
                         <select
@@ -425,7 +439,7 @@ export default function GlobalActionsPage() {
                           onChange={(e) =>
                             handleStatusChange(item.id, e.target.value)
                           }
-                          className="rounded-lg border border-blue-200 bg-white px-2 py-1 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
+                          className="min-h-[38px] rounded-sm border border-line-strong bg-surface px-2.5 py-1 text-xs font-medium text-ink focus:border-accent focus:outline-none"
                         >
                           {ACTION_STATUSES.map((st) => (
                             <option key={st} value={st}>
@@ -445,29 +459,42 @@ export default function GlobalActionsPage() {
 
       {/* Create Action Modal */}
       {createOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/35 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-lg rounded-2xl border border-blue-200 bg-white shadow-xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-blue-100 bg-blue-50/60 px-5 py-3.5">
-              <h3 className="text-sm font-semibold text-blue-950">
-                Create Corrective Action Item
-              </h3>
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-global-action-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-danger/45 p-4"
+        >
+          <div className="w-full max-w-lg rounded-lg border border-line bg-surface overflow-hidden">
+            <div className="flex items-center justify-between bg-surface-subtle px-6 py-4">
+              <h2
+                id="create-global-action-title"
+                className="text-lg font-bold text-ink"
+              >
+                Create corrective action
+              </h2>
               <button
                 type="button"
+                aria-label="Close modal"
                 onClick={() => setCreateOpen(false)}
-                className="rounded-lg p-1 text-blue-500 hover:bg-blue-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-sm text-ink-muted hover:bg-surface hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
-            <form onSubmit={handleCreateAction} className="p-5 space-y-4">
+            <form onSubmit={handleCreateAction} className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Linked Incident
+                <label
+                  htmlFor="action-incident"
+                  className="block text-sm font-semibold text-ink mb-1.5"
+                >
+                  Linked incident
                 </label>
                 <select
+                  id="action-incident"
                   value={newIncidentId}
                   onChange={(e) => setNewIncidentId(e.target.value)}
-                  className="w-full rounded-xl border border-blue-200 bg-white px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                  className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 >
                   {incidents.map((inc) => (
                     <option key={inc.id} value={inc.id}>
@@ -477,38 +504,51 @@ export default function GlobalActionsPage() {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Title
+                <label
+                  htmlFor="action-title"
+                  className="block text-sm font-semibold text-ink mb-1.5"
+                >
+                  Action title
                 </label>
                 <input
+                  id="action-title"
                   type="text"
                   required
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="Corrective or preventive task..."
-                  className="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                  placeholder="For example: Enable 300ms BFD timers on Transit Gateway peers"
+                  className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Description
+                <label
+                  htmlFor="action-desc"
+                  className="block text-sm font-semibold text-ink mb-1.5"
+                >
+                  Verification criteria
                 </label>
                 <textarea
+                  id="action-desc"
                   rows={2}
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
-                  className="w-full rounded-xl border border-blue-200 px-3 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                  placeholder="What proves this preventive fix is complete"
+                  className="w-full rounded-sm border border-line-strong bg-surface p-3 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label
+                    htmlFor="action-owner"
+                    className="block text-sm font-semibold text-ink mb-1.5"
+                  >
                     Owner
                   </label>
                   <select
+                    id="action-owner"
                     value={newOwnerId || activeUser?.id || ""}
                     onChange={(e) => setNewOwnerId(e.target.value)}
-                    className="w-full rounded-xl border border-blue-200 bg-white px-2.5 py-2 text-xs"
+                    className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-sm text-ink"
                   >
                     {users.map((u) => (
                       <option key={u.id} value={u.id}>
@@ -518,13 +558,17 @@ export default function GlobalActionsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label
+                    htmlFor="action-priority"
+                    className="block text-sm font-semibold text-ink mb-1.5"
+                  >
                     Priority
                   </label>
                   <select
+                    id="action-priority"
                     value={newPriority}
                     onChange={(e) => setNewPriority(e.target.value)}
-                    className="w-full rounded-xl border border-blue-200 bg-white px-2.5 py-2 text-xs"
+                    className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-sm text-ink"
                   >
                     {ACTION_PRIORITIES.map((p) => (
                       <option key={p} value={p}>
@@ -534,30 +578,35 @@ export default function GlobalActionsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Due Date
+                  <label
+                    htmlFor="action-due"
+                    className="block text-sm font-semibold text-ink mb-1.5"
+                  >
+                    Due date
                   </label>
                   <input
+                    id="action-due"
                     type="date"
                     value={newDueDate}
                     onChange={(e) => setNewDueDate(e.target.value)}
-                    className="w-full rounded-xl border border-blue-200 px-2.5 py-2 text-xs"
+                    className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-sm tabular-nums text-ink"
                   />
                 </div>
               </div>
-              <div className="flex justify-end gap-2 pt-2 border-t border-blue-100">
+              <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setCreateOpen(false)}
-                  className="rounded-xl border border-blue-200 px-3 py-1.5 text-xs font-medium text-blue-800"
+                  className="tb-interactive min-h-[44px] rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                  disabled={creating}
+                  className="tb-interactive min-h-[44px] rounded-md bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
                 >
-                  Create Task
+                  {creating ? "Creating…" : "Create action"}
                 </button>
               </div>
             </form>

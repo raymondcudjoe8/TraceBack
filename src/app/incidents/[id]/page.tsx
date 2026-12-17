@@ -110,7 +110,7 @@ export default function IncidentWorkspacePage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setActionError(data.error ?? "Update failed");
+        setActionError(data.error ?? "Update could not be saved.");
         setSaveState("idle");
         return;
       }
@@ -131,23 +131,21 @@ export default function IncidentWorkspacePage() {
 
   if (loading) {
     return (
-      <div className="p-12 text-center text-sm text-blue-700">
-        Loading PIR workspace...
+      <div className="p-12 text-center text-sm text-ink-muted">
+        Loading incident workspace…
       </div>
     );
   }
 
   if (!incident) {
     return (
-      <div className="rounded-2xl border border-blue-100 bg-white p-12 text-center space-y-3">
-        <div className="text-base font-semibold text-slate-800">
-          Incident not found
-        </div>
+      <div className="rounded-lg border border-line bg-surface p-12 text-center space-y-4">
+        <h1 className="text-xl font-bold text-ink">Incident not found</h1>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"
+          className="tb-interactive inline-flex min-h-[44px] items-center gap-2 rounded-md bg-accent px-4 py-2 text-sm font-semibold text-white hover:bg-accent-hover"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           Return to PIR Dashboard
         </Link>
       </div>
@@ -175,92 +173,97 @@ export default function IncidentWorkspacePage() {
         : 1;
 
   return (
-    <div className="space-y-5">
-      {/* Top Breadcrumb + Save State */}
+    <div className="space-y-6 tb-reveal">
+      {/* Top Wayfinding + Save State */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 hover:text-blue-900"
+          className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-accent-hover hover:underline"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           Back to PIR Dashboard
         </Link>
 
-        <div className="flex items-center gap-2 text-xs">
+        <div aria-live="polite" className="text-xs font-semibold">
           {saveState === "saving" && (
-            <span className="inline-flex items-center gap-1 text-blue-600 font-medium">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              Saving changes...
+            <span className="inline-flex items-center gap-1.5 text-accent-hover">
+              <Loader2 className="h-4 w-4 animate-spin" strokeWidth={1.75} />
+              Saving changes…
             </span>
           )}
           {saveState === "saved" && (
-            <span className="inline-flex items-center gap-1 text-emerald-700 font-medium">
-              <Check className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 text-success">
+              <Check className="h-4 w-4" strokeWidth={1.75} />
               All changes saved
             </span>
           )}
         </div>
       </div>
 
-      {/* Incident Header Card + Workflow Stepper */}
-      <div className="rounded-2xl border border-blue-200/80 bg-white p-5 shadow-xs space-y-4">
+      {/* Incident Header Card */}
+      <section className="rounded-lg border border-line bg-surface p-5 sm:p-6 space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-          <div className="flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-xs font-bold text-blue-800 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-md">
+          <div className="flex-1 space-y-3">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-mono text-xs font-semibold text-accent-hover bg-accent-soft px-2.5 py-1 rounded-sm">
                 {incident.incidentKey}
               </span>
               <SeverityBadge severity={incident.severity} />
               <PirStatusBadge status={incident.status} />
-              <span className="inline-flex items-center gap-1 text-xs text-slate-500 tabular-nums">
-                <Clock className="h-3.5 w-3.5 text-blue-400" />
-                MTTD {formatMinutes(metrics.mttdMinutes)} · MTTR{" "}
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted tabular-nums">
+                <Clock className="h-3.5 w-3.5" strokeWidth={1.75} />
+                MTTD {formatMinutes(metrics.mttdMinutes)}, MTTR{" "}
                 {formatMinutes(metrics.mttrMinutes)}
               </span>
             </div>
 
-            <input
-              type="text"
-              value={titleDraft}
-              onChange={(e) => setTitleDraft(e.target.value)}
-              onBlur={() => {
-                if (titleDraft.trim() && titleDraft !== incident.title) {
-                  handlePatch({ title: titleDraft.trim() });
-                }
-              }}
-              className="w-full rounded-lg border border-transparent px-1 -mx-1 py-0.5 text-xl font-bold tracking-tight text-blue-950 hover:border-blue-200 focus:border-blue-500 focus:outline-none"
-            />
-
-            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-              <div className="flex items-center gap-1.5">
-                <Crown className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Overseeing Incident Manager:</span>
-                <select
-                  aria-label="Overseeing Incident Manager"
-                  value={incident.incidentManagerId ?? ""}
-                  disabled={!isManager}
-                  onChange={(e) =>
-                    handlePatch({ incidentManagerId: e.target.value })
+            <div>
+              <label htmlFor="incident-title-edit" className="sr-only">
+                Incident title
+              </label>
+              <input
+                id="incident-title-edit"
+                type="text"
+                value={titleDraft}
+                onChange={(e) => setTitleDraft(e.target.value)}
+                onBlur={() => {
+                  if (titleDraft.trim() && titleDraft !== incident.title) {
+                    handlePatch({ title: titleDraft.trim() });
                   }
-                  className="rounded-md border border-emerald-200 bg-emerald-50/50 px-2 py-0.5 text-xs font-semibold text-emerald-900 disabled:opacity-80"
-                >
-                  {users.map((u) => (
-                    <option key={u.id} value={u.id}>
-                      {u.name} ({u.role})
-                    </option>
-                  ))}
-                </select>
-              </div>
+                }}
+                className="w-full rounded-sm border border-transparent px-1 -mx-1 py-1 font-display text-xl sm:text-2xl font-bold text-ink hover:border-line focus:border-accent focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+              <Crown className="h-4 w-4 text-success" strokeWidth={1.75} />
+              <label htmlFor="incident-manager-select" className="font-medium">
+                Overseeing Incident Manager:
+              </label>
+              <select
+                id="incident-manager-select"
+                value={incident.incidentManagerId ?? ""}
+                disabled={!isManager}
+                onChange={(e) =>
+                  handlePatch({ incidentManagerId: e.target.value })
+                }
+                className="min-h-[38px] rounded-sm border border-success bg-success-soft px-2.5 py-1 text-xs font-semibold text-ink disabled:opacity-80"
+              >
+                {users.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.name} ({u.role})
+                  </option>
+                ))}
+              </select>
             </div>
           </div>
 
-          {/* Lifecycle Controls */}
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <select
               aria-label="Incident severity"
               value={incident.severity}
               onChange={(e) => handlePatch({ severity: e.target.value })}
-              className="rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-blue-900 focus:border-blue-500 focus:outline-none"
+              className="min-h-[44px] rounded-md border border-line-strong bg-surface px-3 py-2 text-xs font-semibold text-ink focus:border-accent focus:outline-none"
             >
               {SEVERITY_OPTIONS.map((sev) => (
                 <option key={sev} value={sev}>
@@ -273,10 +276,10 @@ export default function IncidentWorkspacePage() {
               <button
                 type="button"
                 onClick={() => handlePatch({ status: "IN_REVIEW" })}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700"
+                className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
               >
-                <Send className="h-3.5 w-3.5" />
-                Submit for Manager Review
+                <Send className="h-3.5 w-3.5" strokeWidth={1.75} />
+                Send to Incident Manager
               </button>
             )}
 
@@ -284,10 +287,10 @@ export default function IncidentWorkspacePage() {
               <button
                 type="button"
                 onClick={() => handlePatch({ status: "FINALIZED" })}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-success px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                Finalize PIR
+                <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
+                Approve and finalize PIR
               </button>
             )}
 
@@ -295,133 +298,147 @@ export default function IncidentWorkspacePage() {
               <button
                 type="button"
                 onClick={() => handlePatch({ status: "IN_REVIEW" })}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50"
+                className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
               >
-                Reopen Review
+                Reopen for manager review
               </button>
             )}
           </div>
         </div>
 
-        {/* 3-Stage Operational Stepper */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 rounded-xl border border-blue-100 bg-blue-50/40 p-2.5">
-          <div
-            className={`rounded-lg px-3 py-2 text-xs ${
+        {/* 3-Stage Sequence Stepper (real sequence numbers allowed) */}
+        <ol
+          aria-label="Review lifecycle stages"
+          className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-md bg-surface-subtle p-2.5"
+        >
+          <li
+            className={`rounded-sm px-3.5 py-2.5 text-xs font-semibold tabular-nums ${
               stepIndex >= 1
-                ? "bg-white border border-blue-200 text-blue-950 font-semibold shadow-2xs"
-                : "text-slate-500"
+                ? "bg-surface text-ink border border-line"
+                : "text-ink-muted"
             }`}
           >
-            1. Teams Add Findings ({submittedTeamsCount}/
+            1. Teams add findings ({submittedTeamsCount}/
             {incident.teamAssignments.length})
-          </div>
-          <div
-            className={`rounded-lg px-3 py-2 text-xs ${
+          </li>
+          <li
+            className={`rounded-sm px-3.5 py-2.5 text-xs font-semibold ${
               stepIndex >= 2
-                ? "bg-blue-600 text-white font-semibold shadow-2xs"
-                : "text-slate-500"
+                ? "bg-accent text-white"
+                : "text-ink-muted"
             }`}
           >
-            2. Incident Manager Oversight
-          </div>
-          <div
-            className={`rounded-lg px-3 py-2 text-xs ${
+            2. Incident Manager oversight
+          </li>
+          <li
+            className={`rounded-sm px-3.5 py-2.5 text-xs font-semibold ${
               stepIndex === 3
-                ? "bg-emerald-600 text-white font-semibold shadow-2xs"
-                : "text-slate-500"
+                ? "bg-success text-white"
+                : "text-ink-muted"
             }`}
           >
             3. Finalized by Incident Manager
-          </div>
-        </div>
+          </li>
+        </ol>
 
         {actionError && (
-          <div className="rounded-xl border border-blue-700 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-900">
+          <div
+            role="alert"
+            className="rounded-md border border-danger bg-surface-subtle px-4 py-3 text-xs font-semibold text-danger"
+          >
             {actionError}
           </div>
         )}
 
         {/* Workspace Navigation Tabs */}
-        <div className="flex items-center gap-1 border-t border-blue-100 pt-3 overflow-x-auto">
+        <div
+          role="tablist"
+          aria-label="Incident workspace sections"
+          className="flex items-center gap-2 pt-1 overflow-x-auto"
+        >
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "TEAMS"}
             onClick={() => setTab("TEAMS")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`tb-interactive inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap ${
               tab === "TEAMS"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+                ? "bg-accent text-white"
+                : "bg-surface-subtle text-ink-muted hover:text-ink"
             }`}
           >
-            <Users className="h-3.5 w-3.5" />
-            Teams &amp; Manager Review ({submittedTeamsCount}/
+            <Users className="h-4 w-4" strokeWidth={1.75} />
+            Teams &amp; manager review ({submittedTeamsCount}/
             {incident.teamAssignments.length})
-            <span className="opacity-70 font-mono text-[10px]">1</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "REVIEW"}
             onClick={() => setTab("REVIEW")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`tb-interactive inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap ${
               tab === "REVIEW"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+                ? "bg-accent text-white"
+                : "bg-surface-subtle text-ink-muted hover:text-ink"
             }`}
           >
-            <FileText className="h-3.5 w-3.5" />
+            <FileText className="h-4 w-4" strokeWidth={1.75} />
             Structured PIR
-            <span className="opacity-70 font-mono text-[10px]">2</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "TIMELINE"}
             onClick={() => setTab("TIMELINE")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`tb-interactive inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap ${
               tab === "TIMELINE"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+                ? "bg-accent text-white"
+                : "bg-surface-subtle text-ink-muted hover:text-ink"
             }`}
           >
-            <History className="h-3.5 w-3.5" />
+            <History className="h-4 w-4" strokeWidth={1.75} />
             Timeline ({incident.timelineEvents.length})
-            <span className="opacity-70 font-mono text-[10px]">3</span>
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "ACTIONS"}
             onClick={() => setTab("ACTIONS")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`tb-interactive inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap ${
               tab === "ACTIONS"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+                ? "bg-accent text-white"
+                : "bg-surface-subtle text-ink-muted hover:text-ink"
             }`}
           >
-            <CheckSquare className="h-3.5 w-3.5" />
-            Action Items ({openActionCount} open)
-            <span className="opacity-70 font-mono text-[10px]">4</span>
+            <CheckSquare className="h-4 w-4" strokeWidth={1.75} />
+            Action items ({openActionCount} open)
           </button>
 
           <button
             type="button"
+            role="tab"
+            aria-selected={tab === "COLLAB"}
             onClick={() => setTab("COLLAB")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`tb-interactive inline-flex min-h-[44px] items-center gap-2 rounded-md px-3.5 py-2 text-xs font-semibold whitespace-nowrap ${
               tab === "COLLAB"
-                ? "bg-blue-600 text-white"
-                : "text-slate-600 hover:bg-blue-50 hover:text-blue-800"
+                ? "bg-accent text-white"
+                : "bg-surface-subtle text-ink-muted hover:text-ink"
             }`}
           >
-            <MessageSquare className="h-3.5 w-3.5" />
-            Sign-offs &amp; Comments
+            <MessageSquare className="h-4 w-4" strokeWidth={1.75} />
+            Sign-offs &amp; comments
             {openCommentCount > 0 && (
-              <span className="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[10px] text-white">
+              <span className="rounded-full bg-success px-2 py-0.5 text-xs text-white tabular-nums">
                 {openCommentCount}
               </span>
             )}
-            <span className="opacity-70 font-mono text-[10px]">5</span>
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* Tab Content */}
       {tab === "TEAMS" && (
         <TeamAssignmentsPanel
           incident={incident}

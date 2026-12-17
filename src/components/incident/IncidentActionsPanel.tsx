@@ -36,13 +36,13 @@ export function IncidentActionsPanel({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-2xl border border-blue-100 bg-white p-4">
+    <div className="space-y-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
         <div>
-          <h2 className="text-sm font-bold text-blue-950">
-            Corrective &amp; Preventive Action Items
+          <h2 className="text-lg font-bold text-ink">
+            Corrective and preventive actions
           </h2>
-          <p className="text-xs text-emerald-700 font-medium">
+          <p className="text-sm text-success font-medium tabular-nums">
             {actionItems.filter((a) => a.status === "VERIFIED").length} of{" "}
             {actionItems.length} actions verified
           </p>
@@ -50,63 +50,63 @@ export function IncidentActionsPanel({
         <button
           type="button"
           onClick={onCreateAction}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-blue-700"
+          className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-accent-hover"
         >
-          <Plus className="h-3.5 w-3.5" />
-          New Action Item
+          <Plus className="h-4 w-4" strokeWidth={1.75} />
+          Add action item
         </button>
       </div>
 
-      <div className="rounded-2xl border border-blue-100 bg-white overflow-hidden">
+      <div className="rounded-lg border border-line bg-surface overflow-hidden">
         {actionItems.length === 0 ? (
-          <div className="p-10 text-center text-sm text-slate-400">
+          <div className="p-10 text-center text-sm text-ink-muted">
             No follow-up action items linked to this PIR yet.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-blue-100 bg-blue-50/60 text-[11px] font-bold uppercase tracking-wider text-blue-800">
-                  <th className="py-3 px-4">Action Item</th>
-                  <th className="py-3 px-3">Source</th>
-                  <th className="py-3 px-3">Priority</th>
-                  <th className="py-3 px-3">Owner</th>
-                  <th className="py-3 px-3">Due / Health</th>
-                  <th className="py-3 px-3">Status</th>
-                  <th className="py-3 px-4 text-right">Manage</th>
+                <tr className="border-b border-line bg-surface-subtle text-xs font-semibold text-ink-muted">
+                  <th className="py-3.5 px-4">Action item</th>
+                  <th className="py-3.5 px-3">Source</th>
+                  <th className="py-3.5 px-3">Priority</th>
+                  <th className="py-3.5 px-3">Owner</th>
+                  <th className="py-3.5 px-3">Due date</th>
+                  <th className="py-3.5 px-3">Status</th>
+                  <th className="py-3.5 px-4 text-right">Remove</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-blue-50 text-sm">
+              <tbody className="divide-y divide-line text-sm">
                 {actionItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-blue-50/30">
-                    <td className="py-3 px-4 max-w-sm">
-                      <div className="font-medium text-slate-900">
+                  <tr key={item.id} className="hover:bg-surface-subtle">
+                    <td className="py-3.5 px-4 max-w-sm align-top">
+                      <div className="font-semibold text-ink">
                         {item.title}
                       </div>
                       {item.description && (
-                        <div className="text-xs text-slate-500 mt-0.5 line-clamp-2">
+                        <div className="text-xs text-ink-muted mt-1 line-clamp-2">
                           {item.description}
                         </div>
                       )}
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
-                      <span className="rounded bg-blue-50 border border-blue-100 px-1.5 py-0.5 font-mono text-[11px] text-blue-800">
+                    <td className="py-3.5 px-3 whitespace-nowrap align-top">
+                      <span className="rounded-sm bg-surface-subtle border border-line px-2 py-0.5 font-mono text-xs text-ink">
                         {item.sourceSection}
                       </span>
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
+                    <td className="py-3.5 px-3 whitespace-nowrap align-top">
                       <PriorityBadge priority={item.priority} />
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap text-xs text-slate-700">
+                    <td className="py-3.5 px-3 whitespace-nowrap text-sm text-ink align-top">
                       {item.owner?.name ?? "Unassigned"}
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
+                    <td className="py-3.5 px-3 whitespace-nowrap align-top">
                       <DueHealthIndicator
                         dueDate={item.dueDate}
                         status={item.status}
                       />
                     </td>
-                    <td className="py-3 px-3 whitespace-nowrap">
+                    <td className="py-3.5 px-3 whitespace-nowrap align-top">
                       <div className="flex items-center gap-2">
                         <ActionStatusBadge status={item.status} />
                         <select
@@ -115,7 +115,7 @@ export function IncidentActionsPanel({
                           onChange={(e) =>
                             handleStatusChange(item.id, e.target.value)
                           }
-                          className="rounded-lg border border-blue-200 bg-white px-1.5 py-1 text-xs text-slate-700 focus:border-blue-500 focus:outline-none"
+                          className="min-h-[38px] rounded-sm border border-line-strong bg-surface px-2 py-1 text-xs font-medium text-ink focus:border-accent focus:outline-none"
                         >
                           {ACTION_STATUSES.map((st) => (
                             <option key={st} value={st}>
@@ -125,14 +125,14 @@ export function IncidentActionsPanel({
                         </select>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap align-top">
                       <button
                         type="button"
                         onClick={() => handleDelete(item.id)}
                         aria-label="Delete action item"
-                        className="rounded p-1.5 text-slate-400 hover:bg-blue-100 hover:text-blue-800"
+                        className="min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-sm text-ink-muted hover:bg-surface-subtle hover:text-danger"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                       </button>
                     </td>
                   </tr>

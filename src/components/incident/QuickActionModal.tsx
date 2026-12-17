@@ -64,63 +64,81 @@ export function QuickActionModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/35 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-lg rounded-2xl border border-blue-200 bg-white shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-blue-100 bg-blue-50/60 px-5 py-3.5">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quick-action-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-danger/45 p-4"
+    >
+      <div className="w-full max-w-lg rounded-lg border border-line bg-surface overflow-hidden">
+        <div className="flex items-center justify-between bg-surface-subtle px-6 py-4">
           <div>
-            <h3 className="text-sm font-semibold text-blue-950">
-              New Corrective Action Item
-            </h3>
-            <p className="text-xs text-blue-700">
-              Linked to {incidentKey} · Section: {defaultSection}
+            <h2 id="quick-action-title" className="text-lg font-bold text-ink">
+              New corrective action
+            </h2>
+            <p className="text-xs text-ink-muted">
+              Linked to {incidentKey} in section {defaultSection}
             </p>
           </div>
           <button
             type="button"
+            aria-label="Close modal"
             onClick={onClose}
-            className="rounded-lg p-1 text-blue-500 hover:bg-blue-100"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-sm text-ink-muted hover:bg-surface hover:text-ink"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-5 space-y-4">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Action Title
+            <label
+              htmlFor="quick-action-name"
+              className="block text-sm font-semibold text-ink mb-1.5"
+            >
+              Action title
             </label>
             <input
+              id="quick-action-name"
               type="text"
               required
-              placeholder="e.g., Enable BFD 300ms timers on Transit Gateway peers"
+              placeholder="Enable 300ms BFD timers on Transit Gateway peers"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Verification Criteria / Description
+            <label
+              htmlFor="quick-action-desc"
+              className="block text-sm font-semibold text-ink mb-1.5"
+            >
+              Verification criteria
             </label>
             <textarea
+              id="quick-action-desc"
               rows={3}
-              placeholder="Define what 'Verified' looks like..."
+              placeholder="Define what proves this action is verified"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              className="w-full rounded-sm border border-line-strong bg-surface p-3 text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="quick-action-owner"
+                className="block text-xs font-semibold text-ink-muted mb-1"
+              >
                 Owner
               </label>
               <select
+                id="quick-action-owner"
                 value={ownerId || activeUser?.id || ""}
                 onChange={(e) => setOwnerId(e.target.value)}
-                className="w-full rounded-xl border border-blue-200 bg-white px-2.5 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs font-medium text-ink focus:border-accent focus:outline-none"
               >
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -130,13 +148,17 @@ export function QuickActionModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="quick-action-priority"
+                className="block text-xs font-semibold text-ink-muted mb-1"
+              >
                 Priority
               </label>
               <select
+                id="quick-action-priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value)}
-                className="w-full rounded-xl border border-blue-200 bg-white px-2.5 py-2 text-xs focus:border-blue-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs font-medium text-ink focus:border-accent focus:outline-none"
               >
                 {ACTION_PRIORITIES.map((p) => (
                   <option key={p} value={p}>
@@ -146,32 +168,36 @@ export function QuickActionModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Due Date
+              <label
+                htmlFor="quick-action-due"
+                className="block text-xs font-semibold text-ink-muted mb-1"
+              >
+                Due date
               </label>
               <input
+                id="quick-action-due"
                 type="date"
                 value={dueDate}
                 onChange={(e) => setDueDate(e.target.value)}
-                className="w-full rounded-xl border border-blue-200 px-2.5 py-2 text-xs tabular-nums focus:border-blue-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs tabular-nums text-ink focus:border-accent focus:outline-none"
               />
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-blue-100">
+          <div className="flex justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50"
+              className="tb-interactive min-h-[44px] rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="tb-interactive min-h-[44px] rounded-md bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
             >
-              {saving ? "Saving..." : "Create Action"}
+              {saving ? "Saving…" : "Create action"}
             </button>
           </div>
         </form>

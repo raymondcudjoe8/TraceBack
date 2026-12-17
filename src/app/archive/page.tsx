@@ -2,13 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  BarChart3,
-  BookOpen,
-  Search,
-  ServerCrash,
-} from "lucide-react";
+import { ArrowUpRight, BarChart3, BookOpen, Search, ServerCrash } from "lucide-react";
 import { PirStatusBadge, SeverityBadge } from "@/components/Badges";
 import { formatMinutes } from "@/lib/metrics";
 import { ROOT_CAUSE_CATEGORIES, SEVERITY_OPTIONS } from "@/lib/types";
@@ -90,112 +84,177 @@ export default function ArchivePage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-blue-950">
-          Searchable Incident Archive
+    <div className="space-y-8 tb-reveal">
+      <div className="space-y-1.5">
+        <h1 className="text-2xl sm:text-3xl font-bold text-ink">
+          Incident knowledge archive
         </h1>
-        <p className="text-sm text-slate-600">
-          Explore historical PIRs, recurring root cause patterns, and proven fixes across systems.
+        <p className="measure-prose text-base text-ink-muted">
+          Search completed root cause analyses, spot recurring failure patterns, and reuse verified mitigations across systems.
         </p>
       </div>
 
-      {/* Search & Multi-Facet Filter Bar */}
-      <div className="rounded-2xl border border-blue-100 bg-white p-4 space-y-3">
+      {/* Search & Multi-Facet Filter Form */}
+      <section
+        aria-label="Search archive"
+        className="rounded-lg border border-line bg-surface p-5 space-y-4"
+      >
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-blue-400" />
+          <label htmlFor="archive-search" className="sr-only">
+            Search archive text
+          </label>
+          <Search
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-muted"
+            strokeWidth={1.75}
+          />
           <input
-            type="text"
+            id="archive-search"
+            type="search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Full-text search across RCA, 5-Whys, summaries, timeline notes, and fixes..."
-            className="w-full rounded-xl border border-blue-100 bg-blue-50/40 pl-9 pr-3 py-2 text-sm focus:bg-white focus:border-blue-600 focus:outline-none"
+            placeholder="Search across RCA notes, 5-Whys, timeline logs, and fixes"
+            className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface pl-10 pr-4 py-2 text-sm text-ink placeholder:text-ink-muted focus:border-accent focus:outline-none"
           />
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-2.5">
-          <select
-            aria-label="Filter archive by scope"
-            value={statusScope}
-            onChange={(e) => setStatusScope(e.target.value)}
-            className="rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-          >
-            <option value="ALL">All PIRs</option>
-            <option value="FINALIZED">Finalized Only</option>
-            <option value="IN_REVIEW">Manager Review</option>
-          </select>
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3">
+          <div>
+            <label
+              htmlFor="archive-scope"
+              className="block text-xs font-semibold text-ink-muted mb-1"
+            >
+              Review stage
+            </label>
+            <select
+              id="archive-scope"
+              value={statusScope}
+              onChange={(e) => setStatusScope(e.target.value)}
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs font-medium text-ink"
+            >
+              <option value="ALL">All PIRs</option>
+              <option value="FINALIZED">Finalized only</option>
+              <option value="IN_REVIEW">Manager review</option>
+            </select>
+          </div>
 
-          <select
-            aria-label="Filter archive by severity"
-            value={severity}
-            onChange={(e) => setSeverity(e.target.value)}
-            className="rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-          >
-            <option value="ALL">All Severities</option>
-            {SEVERITY_OPTIONS.map((sev) => (
-              <option key={sev} value={sev}>
-                {sev}
-              </option>
-            ))}
-          </select>
+          <div>
+            <label
+              htmlFor="archive-severity"
+              className="block text-xs font-semibold text-ink-muted mb-1"
+            >
+              Severity
+            </label>
+            <select
+              id="archive-severity"
+              value={severity}
+              onChange={(e) => setSeverity(e.target.value)}
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs font-medium text-ink"
+            >
+              <option value="ALL">All severities</option>
+              {SEVERITY_OPTIONS.map((sev) => (
+                <option key={sev} value={sev}>
+                  {sev}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <select
-            aria-label="Filter archive by root cause category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-          >
-            <option value="ALL">All Categories</option>
-            {ROOT_CAUSE_CATEGORIES.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+          <div>
+            <label
+              htmlFor="archive-category"
+              className="block text-xs font-semibold text-ink-muted mb-1"
+            >
+              Category
+            </label>
+            <select
+              id="archive-category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs font-medium text-ink"
+            >
+              <option value="ALL">All categories</option>
+              {ROOT_CAUSE_CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <input
-            type="text"
-            value={service}
-            onChange={(e) => setService(e.target.value)}
-            placeholder="Affected system..."
-            className="rounded-xl border border-blue-200 px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
-          />
+          <div>
+            <label
+              htmlFor="archive-service"
+              className="block text-xs font-semibold text-ink-muted mb-1"
+            >
+              System
+            </label>
+            <input
+              id="archive-service"
+              type="text"
+              value={service}
+              onChange={(e) => setService(e.target.value)}
+              placeholder="postgres-primary"
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs text-ink focus:border-accent focus:outline-none"
+            />
+          </div>
 
-          <input
-            type="date"
-            aria-label="From date"
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-            className="rounded-xl border border-blue-200 px-2.5 py-1.5 text-xs tabular-nums"
-          />
+          <div>
+            <label
+              htmlFor="archive-from"
+              className="block text-xs font-semibold text-ink-muted mb-1"
+            >
+              From date
+            </label>
+            <input
+              id="archive-from"
+              type="date"
+              value={from}
+              onChange={(e) => setFrom(e.target.value)}
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs tabular-nums text-ink"
+            />
+          </div>
 
-          <input
-            type="date"
-            aria-label="To date"
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-            className="rounded-xl border border-blue-200 px-2.5 py-1.5 text-xs tabular-nums"
-          />
+          <div>
+            <label
+              htmlFor="archive-to"
+              className="block text-xs font-semibold text-ink-muted mb-1"
+            >
+              To date
+            </label>
+            <input
+              id="archive-to"
+              type="date"
+              value={to}
+              onChange={(e) => setTo(e.target.value)}
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs tabular-nums text-ink"
+            />
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* Pattern Analytics */}
       {analytics && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="rounded-2xl border border-blue-100 bg-white p-4 space-y-3">
+        <section
+          aria-label="Failure pattern analytics"
+          className="grid grid-cols-1 lg:grid-cols-3 gap-4"
+        >
+          <div className="rounded-lg border border-line bg-surface p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
-                <BarChart3 className="h-3.5 w-3.5 text-blue-600" />
-                Root Cause Patterns
-              </div>
-              <span className="text-xs text-slate-400 tabular-nums">
+              <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+                <BarChart3
+                  className="h-4 w-4 text-accent-hover"
+                  strokeWidth={1.75}
+                />
+                Root cause patterns
+              </h2>
+              <span className="text-xs text-ink-muted tabular-nums">
                 {analytics.totalCount} matches
               </span>
             </div>
             {analytics.topCategories.length === 0 ? (
-              <div className="text-xs text-slate-400">No pattern data yet.</div>
+              <p className="text-xs text-ink-muted">No pattern data yet.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2.5">
                 {analytics.topCategories.map((cat) => (
                   <button
                     key={cat.name}
@@ -205,19 +264,17 @@ export default function ArchivePage() {
                         prev === cat.name ? "ALL" : cat.name
                       )
                     }
-                    className="w-full text-left group"
+                    className="w-full text-left py-1"
                   >
                     <div className="flex items-center justify-between text-xs mb-1">
-                      <span className="font-medium text-slate-700 group-hover:text-blue-700">
-                        {cat.name}
-                      </span>
-                      <span className="tabular-nums text-blue-700 font-semibold">
+                      <span className="font-semibold text-ink">{cat.name}</span>
+                      <span className="tabular-nums text-accent-hover font-semibold">
                         {cat.count}
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-blue-50 overflow-hidden">
+                    <div className="h-2 w-full rounded-full bg-surface-subtle overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-blue-600"
+                        className="h-full rounded-full bg-accent"
                         style={{
                           width: `${Math.round(
                             (cat.count / maxCategoryCount) * 100
@@ -231,13 +288,13 @@ export default function ArchivePage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-blue-100 bg-white p-4 space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wider text-blue-800 flex items-center gap-1.5">
-              <ServerCrash className="h-3.5 w-3.5 text-blue-700" />
-              Frequently Affected Systems
-            </div>
+          <div className="rounded-lg border border-line bg-surface p-5 space-y-3">
+            <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+              <ServerCrash className="h-4 w-4 text-danger" strokeWidth={1.75} />
+              Frequently affected systems
+            </h2>
             {analytics.topServices.length === 0 ? (
-              <div className="text-xs text-slate-400">No services tagged.</div>
+              <p className="text-xs text-ink-muted">No systems tagged.</p>
             ) : (
               <div className="flex flex-wrap gap-2">
                 {analytics.topServices.map((svc) => (
@@ -247,14 +304,14 @@ export default function ArchivePage() {
                     onClick={() =>
                       setService((prev) => (prev === svc.name ? "" : svc.name))
                     }
-                    className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-1 text-xs font-mono transition-colors ${
+                    className={`tb-interactive inline-flex min-h-[36px] items-center gap-2 rounded-sm border px-2.5 py-1 text-xs font-mono ${
                       service === svc.name
-                        ? "border-blue-600 bg-blue-600 text-white"
-                        : "border-blue-200 bg-blue-50/50 text-blue-900 hover:bg-blue-100"
+                        ? "border-accent bg-accent text-white"
+                        : "border-line bg-surface-subtle text-ink hover:border-line-strong"
                     }`}
                   >
                     <span>{svc.name}</span>
-                    <span className="rounded bg-white px-1 text-[10px] font-sans font-bold text-blue-700">
+                    <span className="font-sans font-semibold tabular-nums">
                       {svc.count}
                     </span>
                   </button>
@@ -263,61 +320,65 @@ export default function ArchivePage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-emerald-200 bg-white p-4 flex flex-col justify-between">
-            <div className="text-xs font-bold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-              <BookOpen className="h-3.5 w-3.5 text-emerald-600" />
-              Knowledge Base Health
-            </div>
-            <div className="grid grid-cols-2 gap-3 my-2">
-              <div className="rounded-xl bg-emerald-50/60 p-3 border border-emerald-100">
-                <div className="text-[11px] text-emerald-800">Finalized PIRs</div>
-                <div className="text-xl font-bold tabular-nums text-emerald-900">
+          <div className="rounded-lg border border-line bg-surface p-5 flex flex-col justify-between space-y-3">
+            <h2 className="text-sm font-bold text-ink flex items-center gap-2">
+              <BookOpen className="h-4 w-4 text-success" strokeWidth={1.75} />
+              Knowledge base health
+            </h2>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-md bg-success-soft p-3.5">
+                <div className="text-xs font-medium text-success">
+                  Finalized PIRs
+                </div>
+                <div className="text-xl font-bold tabular-nums text-ink mt-0.5">
                   {analytics.finalizedCount} / {analytics.totalCount}
                 </div>
               </div>
-              <div className="rounded-xl bg-blue-50/60 p-3 border border-blue-100">
-                <div className="text-[11px] text-blue-800">Avg MTTR</div>
-                <div className="text-xl font-bold tabular-nums text-blue-950">
+              <div className="rounded-md bg-surface-subtle p-3.5">
+                <div className="text-xs font-medium text-ink-muted">
+                  Average MTTR
+                </div>
+                <div className="text-xl font-bold tabular-nums text-ink mt-0.5">
                   {analytics.avgMttrMinutes !== null
                     ? formatMinutes(analytics.avgMttrMinutes)
                     : "—"}
                 </div>
               </div>
             </div>
-            <div className="text-[11px] text-slate-500">
-              Click any category or system tag above to filter archived reviews.
-            </div>
+            <p className="text-xs text-ink-muted">
+              Select any category bar or system tag above to pivot search results.
+            </p>
           </div>
-        </div>
+        </section>
       )}
 
       {/* Search Results */}
-      <div className="space-y-3">
+      <section aria-label="Archived incidents" className="space-y-4">
         {loading ? (
-          <div className="rounded-2xl border border-blue-100 bg-white p-10 text-center text-sm text-blue-700">
-            Searching incident archive...
+          <div className="rounded-lg border border-line bg-surface p-12 text-center text-sm text-ink-muted">
+            Searching incident archive…
           </div>
         ) : incidents.length === 0 ? (
-          <div className="rounded-2xl border border-blue-100 bg-white p-10 text-center text-sm text-slate-400">
+          <div className="rounded-lg border border-line bg-surface p-12 text-center text-sm text-ink-muted">
             No archived PIRs match those search criteria.
           </div>
         ) : (
           incidents.map((inc) => (
             <article
               key={inc.id}
-              className="rounded-2xl border border-blue-100 bg-white p-5 hover:border-blue-300 transition-colors space-y-3"
+              className="rounded-lg border border-line bg-surface p-5 space-y-3"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-bold text-blue-700">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-mono text-xs font-semibold text-accent-hover">
                     {inc.incidentKey}
                   </span>
                   <SeverityBadge severity={inc.severity} />
                   <PirStatusBadge status={inc.status} />
-                  <span className="rounded bg-blue-50 border border-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-800">
+                  <span className="text-xs font-medium text-ink-muted">
                     {inc.rootCauseCategory}
                   </span>
-                  <span className="text-xs text-slate-400 tabular-nums">
+                  <span className="text-xs text-ink-muted tabular-nums">
                     {new Date(inc.occurredAt).toLocaleDateString("en-US", {
                       month: "short",
                       day: "numeric",
@@ -328,57 +389,58 @@ export default function ArchivePage() {
 
                 <Link
                   href={`/incidents/${inc.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-800"
+                  className="inline-flex min-h-[38px] items-center gap-1 text-xs font-semibold text-accent-hover hover:underline"
                 >
-                  Read Full PIR
-                  <ArrowUpRight className="h-3.5 w-3.5" />
+                  Read full PIR
+                  <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
                 </Link>
               </div>
 
-              <div>
+              <div className="space-y-1.5">
                 <Link
                   href={`/incidents/${inc.id}`}
-                  className="text-base font-bold text-slate-900 hover:text-blue-700"
+                  className="block font-display text-lg font-bold text-ink hover:text-accent-hover"
                 >
                   {inc.title}
                 </Link>
                 {inc.executiveSummary && (
-                  <p className="mt-1 text-sm text-slate-600 leading-relaxed line-clamp-2">
+                  <p className="measure-prose text-sm text-ink-muted leading-relaxed line-clamp-2">
                     {inc.executiveSummary}
                   </p>
                 )}
               </div>
 
               {inc.primaryRootCause && (
-                <div className="rounded-xl bg-blue-50/50 border border-blue-100 px-3 py-2 text-xs text-slate-700">
-                  <span className="font-semibold text-blue-950">Root Cause: </span>
+                <div className="rounded-md bg-surface-subtle px-3.5 py-2.5 text-sm text-ink">
+                  <span className="font-semibold">Root cause: </span>
                   {inc.primaryRootCause}
                 </div>
               )}
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-500">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-ink-muted">
                 <div className="flex flex-wrap gap-1.5">
                   {inc.affectedServices.map((svc) => (
                     <span
                       key={svc}
-                      className="rounded bg-blue-50/70 border border-blue-100 px-1.5 py-0.5 font-mono text-[11px] text-blue-900"
+                      className="rounded-sm bg-surface-subtle border border-line px-2 py-0.5 font-mono text-xs text-ink"
                     >
                       {svc}
                     </span>
                   ))}
                 </div>
-                <div className="flex items-center gap-3 tabular-nums">
-                  <span>MTTD: {formatMinutes(inc.metrics.mttdMinutes)}</span>
-                  <span>MTTR: {formatMinutes(inc.metrics.mttrMinutes)}</span>
-                  <span className="font-medium text-emerald-700">
-                    Actions verified: {inc.verifiedActionCount}/{inc.totalActionCount}
+                <div className="flex flex-wrap items-center gap-4 tabular-nums">
+                  <span>MTTD {formatMinutes(inc.metrics.mttdMinutes)}</span>
+                  <span>MTTR {formatMinutes(inc.metrics.mttrMinutes)}</span>
+                  <span className="font-semibold text-success">
+                    Actions verified {inc.verifiedActionCount}/
+                    {inc.totalActionCount}
                   </span>
                 </div>
               </div>
             </article>
           ))
         )}
-      </div>
+      </section>
     </div>
   );
 }

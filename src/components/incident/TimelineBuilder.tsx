@@ -27,12 +27,12 @@ interface TimelineBuilderProps {
 }
 
 const EVENT_TYPE_STYLES: Record<string, string> = {
-  ALERT: "bg-blue-900 text-white border-blue-900",
-  STATUS_CHANGE: "bg-blue-50 text-blue-800 border-blue-200",
-  MITIGATION: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  ACTION: "bg-sky-50 text-sky-800 border-sky-200",
-  COMMUNICATION: "bg-emerald-600 text-white border-emerald-700",
-  NOTE: "bg-white text-slate-700 border-blue-200",
+  ALERT: "bg-danger text-white border-danger",
+  STATUS_CHANGE: "bg-accent-soft text-accent-hover border-line-strong",
+  MITIGATION: "bg-success-soft text-success border-success",
+  ACTION: "bg-surface-subtle text-ink border-line",
+  COMMUNICATION: "bg-success text-white border-success",
+  NOTE: "bg-surface text-ink-muted border-line",
 };
 
 const SAMPLE_LOG = `[14:12] @priya: Spine-02 BGP peering flap detected across Transit Gateway
@@ -145,16 +145,17 @@ export function TimelineBuilder({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-4">
-        <div className="flex flex-wrap items-center gap-1.5">
+    <div className="space-y-6">
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setTypeFilter("ALL")}
-            className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+            className={`tb-interactive min-h-[38px] rounded-sm px-3 py-1.5 text-xs font-semibold ${
               typeFilter === "ALL"
-                ? "bg-blue-600 text-white"
-                : "bg-blue-50 text-blue-800 hover:bg-blue-100"
+                ? "bg-accent text-white"
+                : "bg-surface-subtle text-ink-muted hover:text-ink"
             }`}
           >
             All ({events.length})
@@ -166,10 +167,10 @@ export function TimelineBuilder({
                 key={t}
                 type="button"
                 onClick={() => setTypeFilter(t)}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                className={`tb-interactive min-h-[38px] rounded-sm px-3 py-1.5 text-xs font-semibold ${
                   typeFilter === t
-                    ? "bg-blue-600 text-white"
-                    : "bg-blue-50 text-blue-800 hover:bg-blue-100"
+                    ? "bg-accent text-white"
+                    : "bg-surface-subtle text-ink-muted hover:text-ink"
                 }`}
               >
                 {t.replace("_", " ")} ({count})
@@ -178,44 +179,45 @@ export function TimelineBuilder({
           })}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={onCreateAction}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50"
+            className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-line-strong bg-surface px-3.5 py-2 text-xs font-semibold text-ink hover:bg-surface-subtle"
           >
-            <CheckSquare className="h-3.5 w-3.5" />
-            Add Action
+            <CheckSquare className="h-4 w-4" strokeWidth={1.75} />
+            Add action
           </button>
           <button
             type="button"
             onClick={() => setBulkOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 shadow-xs"
+            className="tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md bg-success px-3.5 py-2 text-xs font-semibold text-white hover:opacity-95"
           >
-            <FileSpreadsheet className="h-3.5 w-3.5" />
-            Bulk Paste / Import
+            <FileSpreadsheet className="h-4 w-4" strokeWidth={1.75} />
+            Bulk paste logs
           </button>
         </div>
       </div>
 
+      {/* Add Single Entry */}
       <form
         onSubmit={handleAddSingle}
-        className="rounded-2xl border border-blue-100 bg-white p-4 space-y-3"
+        className="rounded-lg border border-line bg-surface p-5 space-y-3"
       >
-        <div className="text-xs font-bold uppercase tracking-wider text-blue-700">
-          Add Timeline Entry
-        </div>
+        <h2 className="text-base font-bold text-ink">Add timeline entry</h2>
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
           <input
+            aria-label="Event timestamp"
             type="datetime-local"
             value={timestamp}
             onChange={(e) => setTimestamp(e.target.value)}
-            className="sm:col-span-3 rounded-xl border border-blue-200 px-2.5 py-1.5 text-xs tabular-nums focus:border-blue-600 focus:outline-none"
+            className="min-h-[44px] sm:col-span-3 rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs tabular-nums text-ink focus:border-accent focus:outline-none"
           />
           <select
+            aria-label="Event type"
             value={eventType}
             onChange={(e) => setEventType(e.target.value as TimelineEventType)}
-            className="sm:col-span-2 rounded-xl border border-blue-200 bg-white px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+            className="min-h-[44px] sm:col-span-2 rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs font-medium text-ink focus:border-accent focus:outline-none"
           >
             {TIMELINE_EVENT_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -224,64 +226,74 @@ export function TimelineBuilder({
             ))}
           </select>
           <input
+            aria-label="Event source"
             type="text"
             value={source}
             onChange={(e) => setSource(e.target.value)}
-            placeholder="Source (Slack, CloudWatch...)"
-            className="sm:col-span-2 rounded-xl border border-blue-200 px-2.5 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+            placeholder="Source (Slack, CloudWatch)"
+            className="min-h-[44px] sm:col-span-2 rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs text-ink focus:border-accent focus:outline-none"
           />
           <input
+            aria-label="Event description"
             type="text"
             required
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe what happened at this timestamp..."
-            className="sm:col-span-4 rounded-xl border border-blue-200 px-3 py-1.5 text-xs focus:border-blue-600 focus:outline-none"
+            placeholder="Describe what happened at this timestamp"
+            className="min-h-[44px] sm:col-span-4 rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
           />
           <button
             type="submit"
             disabled={adding || !description.trim()}
-            className="sm:col-span-1 inline-flex items-center justify-center gap-1 rounded-xl bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+            className="tb-interactive min-h-[44px] sm:col-span-1 inline-flex items-center justify-center gap-1 rounded-md bg-accent px-3 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-40"
           >
-            <Plus className="h-3.5 w-3.5" />
-            Add
+            <Plus className="h-4 w-4" strokeWidth={1.75} />
+            {adding ? "…" : "Add"}
           </button>
         </div>
       </form>
 
-      <div className="rounded-2xl border border-blue-100 bg-white p-5">
+      {/* Chronological Timeline Stream */}
+      <div className="rounded-lg border border-line bg-surface p-5 sm:p-6">
         {filteredEvents.length === 0 ? (
-          <div className="py-10 text-center text-sm text-slate-400">
+          <div className="py-10 text-center text-sm text-ink-muted">
             No timeline events match this filter yet.
           </div>
         ) : (
-          <div className="relative border-l-2 border-blue-200 ml-3 pl-6 space-y-5">
+          <div className="relative border-l border-line-strong ml-3 pl-6 space-y-5">
             {filteredEvents.map((ev) => {
               const openCommentCount = ev.comments.filter((c) => !c.resolved).length;
               const isExpanded = Boolean(expandedComments[ev.id]);
 
               return (
                 <div key={ev.id} className="relative">
-                  <span className="absolute -left-[31px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-blue-600 ring-1 ring-blue-300" />
-                  <div className="rounded-xl border border-blue-100 bg-blue-50/30 p-3.5 hover:bg-white transition-colors">
-                    <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="absolute -left-[30px] top-2 h-2.5 w-2.5 rounded-full border-2 border-surface bg-accent"
+                  />
+                  <div className="rounded-md bg-surface-subtle p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-blue-900 tabular-nums">
-                          {new Date(ev.timestamp).toISOString().replace("T", " ").slice(0, 19)} UTC
+                        <span className="font-mono text-xs font-semibold text-ink tabular-nums">
+                          {new Date(ev.timestamp)
+                            .toISOString()
+                            .replace("T", " ")
+                            .slice(0, 19)}{" "}
+                          UTC
                         </span>
                         <span
-                          className={`rounded border px-1.5 py-0.5 text-[10px] font-semibold ${
+                          className={`rounded-sm border px-2 py-0.5 text-xs font-semibold ${
                             EVENT_TYPE_STYLES[ev.eventType] ??
-                            "bg-white text-blue-800 border-blue-200"
+                            "bg-surface text-ink-muted border-line"
                           }`}
                         >
                           {ev.eventType}
                         </span>
-                        <span className="rounded bg-white border border-blue-200 px-1.5 py-0.5 text-[11px] font-medium text-blue-800">
+                        <span className="rounded-sm bg-surface border border-line px-2 py-0.5 text-xs font-medium text-ink">
                           {ev.source}
                         </span>
-                        <span className="text-xs text-slate-500">
-                          by <strong className="font-medium text-slate-700">{ev.authorName}</strong>
+                        <span className="text-xs text-ink-muted">
+                          by <strong className="font-semibold text-ink">{ev.authorName}</strong>
                         </span>
                       </div>
 
@@ -294,27 +306,27 @@ export function TimelineBuilder({
                               [ev.id]: !isExpanded,
                             }))
                           }
-                          className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-medium ${
+                          className={`tb-interactive inline-flex min-h-[36px] items-center gap-1 rounded-sm px-2.5 py-1 text-xs font-semibold ${
                             isExpanded || openCommentCount > 0
-                              ? "bg-blue-50 text-blue-800"
-                              : "text-slate-500 hover:bg-blue-50"
+                              ? "bg-accent-soft text-accent-hover"
+                              : "bg-surface text-ink-muted hover:text-ink"
                           }`}
                         >
-                          <MessageSquare className="h-3 w-3" />
+                          <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.75} />
                           {ev.comments.length}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteEvent(ev.id)}
                           aria-label="Delete event"
-                          className="rounded p-1 text-slate-400 hover:bg-blue-100 hover:text-blue-800"
+                          className="min-h-[36px] min-w-[36px] flex items-center justify-center rounded-sm text-ink-muted hover:bg-surface hover:text-danger"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-4 w-4" strokeWidth={1.75} />
                         </button>
                       </div>
                     </div>
 
-                    <p className="text-sm text-slate-800 leading-relaxed">
+                    <p className="measure-prose text-sm text-ink leading-relaxed">
                       {ev.description}
                     </p>
 
@@ -335,47 +347,61 @@ export function TimelineBuilder({
         )}
       </div>
 
+      {/* Bulk Paste / Import Modal */}
       {bulkOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/35 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-3xl rounded-2xl border border-blue-200 bg-white shadow-xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-blue-100 bg-blue-50/60 px-5 py-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="bulk-parser-heading"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-danger/45 p-4"
+        >
+          <div className="w-full max-w-3xl rounded-lg border border-line bg-surface overflow-hidden">
+            <div className="flex items-center justify-between bg-surface-subtle px-6 py-4">
               <div>
-                <h3 className="text-sm font-semibold text-blue-950">
-                  Bulk Timeline Paste &amp; Parser
-                </h3>
-                <p className="text-xs text-blue-700">
-                  Paste raw Slack threads, alerts, or UTC timestamps to parse into structured events.
+                <h2
+                  id="bulk-parser-heading"
+                  className="text-lg font-bold text-ink"
+                >
+                  Bulk timeline paste and parser
+                </h2>
+                <p className="text-sm text-ink-muted">
+                  Paste raw chat threads, alerts, or UTC timestamps to convert into structured events.
                 </p>
               </div>
               <button
                 type="button"
+                aria-label="Close modal"
                 onClick={() => setBulkOpen(false)}
-                className="rounded-lg p-1 text-blue-500 hover:bg-blue-100"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-sm text-ink-muted hover:bg-surface hover:text-ink"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4" strokeWidth={1.75} />
               </button>
             </div>
 
-            <div className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+            <div className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-semibold text-slate-700">
-                  Raw Log / Chat Lines
+                <label
+                  htmlFor="raw-bulk-logs"
+                  className="text-sm font-semibold text-ink"
+                >
+                  Raw log or chat lines
                 </label>
                 <button
                   type="button"
                   onClick={() => setRawBulkText(SAMPLE_LOG)}
-                  className="text-xs font-semibold text-blue-600 hover:text-blue-800"
+                  className="text-xs font-semibold text-accent-hover hover:underline"
                 >
                   Load sample transcript
                 </button>
               </div>
 
               <textarea
+                id="raw-bulk-logs"
                 rows={6}
                 value={rawBulkText}
                 onChange={(e) => setRawBulkText(e.target.value)}
-                placeholder="[14:21] @priya: Drained BGP peer&#10;2026-11-18T14:44:00Z [MITIGATION] (Network Ops) Restored connectivity"
-                className="w-full rounded-xl border border-blue-200 p-3 font-mono text-xs text-slate-800 focus:border-blue-600 focus:outline-none"
+                placeholder="[14:21] @priya: Drained BGP peer"
+                className="w-full rounded-sm border border-line-strong bg-surface p-3 font-mono text-xs text-ink focus:border-accent focus:outline-none"
               />
 
               <div className="flex justify-end">
@@ -383,32 +409,32 @@ export function TimelineBuilder({
                   type="button"
                   onClick={handleParsePreview}
                   disabled={!rawBulkText.trim()}
-                  className="rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-100 disabled:opacity-40"
+                  className="tb-interactive min-h-[44px] rounded-md border border-line-strong bg-surface-subtle px-4 py-2 text-xs font-semibold text-ink hover:bg-accent-soft disabled:opacity-40"
                 >
-                  Parse &amp; Preview Events
+                  Parse and preview events
                 </button>
               </div>
 
               {previewEvents.length > 0 && (
-                <div className="space-y-2">
-                  <div className="text-xs font-semibold text-emerald-700">
-                    Parsed Preview ({previewEvents.length} events ready to import)
+                <div className="space-y-2.5">
+                  <div className="text-xs font-semibold text-success">
+                    {previewEvents.length} events ready to import
                   </div>
-                  <div className="rounded-xl border border-blue-100 overflow-hidden">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-blue-50 border-b border-blue-100 text-blue-800">
+                  <div className="rounded-md border border-line overflow-x-auto">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-surface-subtle border-b border-line text-ink-muted">
                         <tr>
-                          <th className="py-2 px-3">Timestamp (UTC)</th>
-                          <th className="py-2 px-2">Type</th>
-                          <th className="py-2 px-2">Source</th>
-                          <th className="py-2 px-2">Author</th>
-                          <th className="py-2 px-3">Description</th>
+                          <th className="py-2.5 px-3">Timestamp (UTC)</th>
+                          <th className="py-2.5 px-2">Type</th>
+                          <th className="py-2.5 px-2">Source</th>
+                          <th className="py-2.5 px-2">Author</th>
+                          <th className="py-2.5 px-3">Description</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-blue-50">
+                      <tbody className="divide-y divide-line">
                         {previewEvents.map((ev, idx) => (
                           <tr key={idx}>
-                            <td className="py-2 px-3 font-mono whitespace-nowrap text-slate-600">
+                            <td className="py-2 px-3 font-mono whitespace-nowrap text-ink-muted tabular-nums">
                               {ev.timestamp.replace("T", " ").slice(0, 19)}
                             </td>
                             <td className="py-2 px-2">
@@ -422,7 +448,7 @@ export function TimelineBuilder({
                                   };
                                   setPreviewEvents(next);
                                 }}
-                                className="rounded border border-blue-200 px-1.5 py-0.5 text-[11px]"
+                                className="rounded-sm border border-line-strong bg-surface px-1.5 py-1 text-xs"
                               >
                                 {TIMELINE_EVENT_TYPES.map((t) => (
                                   <option key={t} value={t}>
@@ -443,13 +469,13 @@ export function TimelineBuilder({
                                   };
                                   setPreviewEvents(next);
                                 }}
-                                className="w-28 rounded border border-blue-200 px-1.5 py-0.5 text-[11px]"
+                                className="w-28 rounded-sm border border-line-strong bg-surface px-1.5 py-1 text-xs"
                               />
                             </td>
-                            <td className="py-2 px-2 text-slate-600">
+                            <td className="py-2 px-2 text-ink-muted">
                               {ev.authorName}
                             </td>
-                            <td className="py-2 px-3 text-slate-800">
+                            <td className="py-2 px-3 text-ink">
                               {ev.description}
                             </td>
                           </tr>
@@ -461,11 +487,11 @@ export function TimelineBuilder({
               )}
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-blue-100 px-5 py-3.5 bg-blue-50/40">
+            <div className="flex items-center justify-end gap-2.5 px-6 py-4 bg-surface-subtle">
               <button
                 type="button"
                 onClick={() => setBulkOpen(false)}
-                className="rounded-xl border border-blue-200 bg-white px-3.5 py-1.5 text-xs font-medium text-blue-800 hover:bg-blue-50"
+                className="tb-interactive min-h-[44px] rounded-md border border-line-strong bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-canvas"
               >
                 Cancel
               </button>
@@ -473,11 +499,11 @@ export function TimelineBuilder({
                 type="button"
                 disabled={previewEvents.length === 0 || importing}
                 onClick={handleConfirmBulkImport}
-                className="rounded-xl bg-emerald-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-40"
+                className="tb-interactive min-h-[44px] rounded-md bg-success px-4 py-2 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-40"
               >
                 {importing
-                  ? "Importing..."
-                  : `Import ${previewEvents.length} Events`}
+                  ? "Importing…"
+                  : `Import ${previewEvents.length} events`}
               </button>
             </div>
           </div>

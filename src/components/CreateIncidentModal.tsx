@@ -70,7 +70,7 @@ export function CreateIncidentModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      setError("Please provide an incident title.");
+      setError("Enter an incident title before creating the review.");
       return;
     }
 
@@ -101,7 +101,7 @@ export function CreateIncidentModal({
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? "Failed to create PIR");
+        setError(data.error ?? "Could not create the incident review.");
         return;
       }
 
@@ -109,30 +109,39 @@ export function CreateIncidentModal({
       onClose();
       router.push(`/incidents/${data.incident.id}`);
     } catch {
-      setError("Network error while creating PIR.");
+      setError("Network error while creating the incident review.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-blue-950/35 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-2xl rounded-2xl border border-blue-200 bg-white shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-blue-100 bg-blue-50/60 px-6 py-4">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="create-pir-heading"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-danger/45 p-4"
+    >
+      <div className="w-full max-w-2xl rounded-lg border border-line bg-surface overflow-hidden">
+        <div className="flex items-center justify-between bg-surface-subtle px-6 py-4">
           <div>
-            <h2 className="text-base font-semibold text-blue-950">
-              Start New Post-Incident Review
+            <h2
+              id="create-pir-heading"
+              className="text-lg font-bold text-ink"
+            >
+              Start a post-incident review
             </h2>
-            <p className="text-xs text-blue-700">
-              Assign affected teams to report findings and route final review to the Incident Manager.
+            <p className="text-sm text-ink-muted">
+              Assign affected teams to report findings and route final sign-off to the Incident Manager.
             </p>
           </div>
           <button
             type="button"
+            aria-label="Close modal"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-blue-500 hover:bg-blue-100 hover:text-blue-800"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-sm text-ink-muted hover:bg-surface hover:text-ink"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
@@ -140,53 +149,60 @@ export function CreateIncidentModal({
           onSubmit={handleSubmit}
           className="p-6 space-y-5 max-h-[82vh] overflow-y-auto"
         >
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setMode("TEMPLATE")}
-              className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
+              className={`tb-interactive flex min-h-[60px] items-start gap-3 rounded-md border p-3.5 text-left ${
                 mode === "TEMPLATE"
-                  ? "border-blue-600 bg-blue-50/70 ring-1 ring-blue-600"
-                  : "border-blue-100 hover:bg-blue-50/30"
+                  ? "border-accent bg-accent-soft"
+                  : "border-line bg-surface hover:bg-surface-subtle"
               }`}
             >
-              <Sparkles className="h-4 w-4 text-blue-600 mt-0.5 shrink-0" />
+              <Sparkles
+                className="h-4 w-4 text-accent-hover mt-0.5 shrink-0"
+                strokeWidth={1.75}
+              />
               <div>
-                <div className="text-xs font-semibold text-slate-900">
-                  Standardized Template
+                <div className="text-sm font-semibold text-ink">
+                  Standardized template
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  Pre-populates 5-Whys prompts &amp; RCA sections
+                <div className="text-xs text-ink-muted">
+                  Pre-populates 5-Whys prompts and RCA sections
                 </div>
               </div>
             </button>
+
             <button
               type="button"
               onClick={() => setMode("SCRATCH")}
-              className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
+              className={`tb-interactive flex min-h-[60px] items-start gap-3 rounded-md border p-3.5 text-left ${
                 mode === "SCRATCH"
-                  ? "border-blue-600 bg-blue-50/70 ring-1 ring-blue-600"
-                  : "border-blue-100 hover:bg-blue-50/30"
+                  ? "border-accent bg-accent-soft"
+                  : "border-line bg-surface hover:bg-surface-subtle"
               }`}
             >
-              <FileText className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
+              <FileText
+                className="h-4 w-4 text-success mt-0.5 shrink-0"
+                strokeWidth={1.75}
+              />
               <div>
-                <div className="text-xs font-semibold text-slate-900">
-                  Blank PIR Document
+                <div className="text-sm font-semibold text-ink">
+                  Blank PIR document
                 </div>
-                <div className="text-[11px] text-slate-500">
-                  Start from scratch with clean empty sections
+                <div className="text-xs text-ink-muted">
+                  Start from scratch with empty review sections
                 </div>
               </div>
             </button>
           </div>
 
           {mode === "TEMPLATE" && (
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                Template Preset
-              </label>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div className="space-y-2">
+              <div className="text-sm font-semibold text-ink">
+                Template preset
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 {Object.values(PIR_TEMPLATES).map((tpl) => (
                   <button
                     key={tpl.id}
@@ -195,16 +211,16 @@ export function CreateIncidentModal({
                       setTemplateType(tpl.id);
                       setRootCauseCategory(tpl.defaultCategory);
                     }}
-                    className={`rounded-xl border p-2.5 text-left transition-colors ${
+                    className={`tb-interactive min-h-[44px] rounded-md border p-3 text-left ${
                       templateType === tpl.id
-                        ? "border-blue-600 bg-blue-50"
-                        : "border-blue-100 hover:border-blue-300"
+                        ? "border-accent bg-accent-soft"
+                        : "border-line bg-surface hover:bg-surface-subtle"
                     }`}
                   >
-                    <div className="text-xs font-semibold text-slate-900">
+                    <div className="text-xs font-semibold text-ink">
                       {tpl.name}
                     </div>
-                    <div className="mt-1 text-[11px] text-slate-500 line-clamp-2">
+                    <div className="mt-1 text-xs text-ink-muted line-clamp-2">
                       {tpl.description}
                     </div>
                   </button>
@@ -214,25 +230,37 @@ export function CreateIncidentModal({
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Incident Title
+            <label
+              htmlFor="pir-title"
+              className="block text-sm font-semibold text-ink mb-1.5"
+            >
+              Incident title
             </label>
             <input
+              id="pir-title"
               type="text"
               required
-              placeholder="e.g., Core Network Partition Causing Database & Cloud Environment Connection Loss"
+              placeholder="Core network transit flap causing database and cloud VPC connection loss"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-lg border border-blue-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (error) setError("");
+              }}
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
             />
+            {error && (
+              <p role="alert" className="mt-1.5 text-xs font-semibold text-danger">
+                {error}
+              </p>
+            )}
           </div>
 
-          {/* Assigned Teams Multi-Select */}
-          <div>
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 mb-1.5">
-              <Users className="h-3.5 w-3.5 text-blue-600" />
-              Assign Teams to Contribute Findings
-            </label>
+          {/* Assigned Teams */}
+          <div className="space-y-2">
+            <div className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+              <Users className="h-4 w-4 text-ink-muted" strokeWidth={1.75} />
+              <span>Assign teams to contribute findings</span>
+            </div>
             <div className="flex flex-wrap gap-2">
               {OPERATIONAL_TEAMS.map((team) => {
                 const selected = assignedTeams.includes(team);
@@ -240,14 +268,15 @@ export function CreateIncidentModal({
                   <button
                     key={team}
                     type="button"
+                    aria-pressed={selected}
                     onClick={() => toggleTeam(team)}
-                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`tb-interactive inline-flex min-h-[44px] items-center gap-1.5 rounded-md border px-3.5 py-2 text-xs font-semibold ${
                       selected
-                        ? "border-emerald-600 bg-emerald-600 text-white"
-                        : "border-blue-200 bg-white text-blue-800 hover:bg-blue-50"
+                        ? "border-success bg-success text-white"
+                        : "border-line-strong bg-surface text-ink hover:bg-surface-subtle"
                     }`}
                   >
-                    {selected && <Check className="h-3 w-3" />}
+                    {selected && <Check className="h-3.5 w-3.5" strokeWidth={1.75} />}
                     {team}
                   </button>
                 );
@@ -257,13 +286,17 @@ export function CreateIncidentModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
+              <label
+                htmlFor="pir-severity"
+                className="block text-sm font-semibold text-ink mb-1.5"
+              >
                 Severity
               </label>
               <select
+                id="pir-severity"
                 value={severity}
                 onChange={(e) => setSeverity(e.target.value as Severity)}
-                className="w-full rounded-lg border border-blue-200 px-3 py-2 text-sm bg-white focus:border-blue-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 {SEVERITY_OPTIONS.map((sev) => (
                   <option key={sev} value={sev}>
@@ -273,13 +306,17 @@ export function CreateIncidentModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Root Cause Category
+              <label
+                htmlFor="pir-category"
+                className="block text-sm font-semibold text-ink mb-1.5"
+              >
+                Category
               </label>
               <select
+                id="pir-category"
                 value={rootCauseCategory}
                 onChange={(e) => setRootCauseCategory(e.target.value)}
-                className="w-full rounded-lg border border-blue-200 px-3 py-2 text-sm bg-white focus:border-blue-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               >
                 {ROOT_CAUSE_CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -289,13 +326,17 @@ export function CreateIncidentModal({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Overseeing Incident Manager
+              <label
+                htmlFor="pir-manager"
+                className="block text-sm font-semibold text-ink mb-1.5"
+              >
+                Incident Manager
               </label>
               <select
+                id="pir-manager"
                 value={incidentManagerId || defaultManager?.id || ""}
                 onChange={(e) => setIncidentManagerId(e.target.value)}
-                className="w-full rounded-lg border border-emerald-300 bg-emerald-50/40 px-3 py-2 text-sm font-medium text-emerald-950 focus:border-emerald-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-success bg-success-soft px-3 py-2 text-sm font-semibold text-ink focus:border-accent focus:outline-none"
               >
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
@@ -307,74 +348,84 @@ export function CreateIncidentModal({
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Affected Systems / Cloud &amp; DB Resources (comma-separated)
+            <label
+              htmlFor="pir-services"
+              className="block text-sm font-semibold text-ink mb-1.5"
+            >
+              Affected systems (comma-separated)
             </label>
             <input
+              id="pir-services"
               type="text"
               placeholder="core-transit-gateway, postgres-primary, cloud-vpc-east"
               value={affectedServices}
               onChange={(e) => setAffectedServices(e.target.value)}
-              className="w-full rounded-lg border border-blue-200 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+              className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-3 py-2 font-mono text-sm text-ink focus:border-accent focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Occurred At
+              <label
+                htmlFor="pir-occurred"
+                className="block text-xs font-semibold text-ink-muted mb-1"
+              >
+                Occurred at
               </label>
               <input
+                id="pir-occurred"
                 type="datetime-local"
                 value={occurredAt}
                 onChange={(e) => setOccurredAt(e.target.value)}
-                className="w-full rounded-lg border border-blue-200 px-2.5 py-2 text-xs tabular-nums focus:border-blue-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs tabular-nums text-ink focus:border-accent focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Detected At
+              <label
+                htmlFor="pir-detected"
+                className="block text-xs font-semibold text-ink-muted mb-1"
+              >
+                Detected at
               </label>
               <input
+                id="pir-detected"
                 type="datetime-local"
                 value={detectedAt}
                 onChange={(e) => setDetectedAt(e.target.value)}
-                className="w-full rounded-lg border border-blue-200 px-2.5 py-2 text-xs tabular-nums focus:border-blue-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs tabular-nums text-ink focus:border-accent focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Resolved At (optional)
+              <label
+                htmlFor="pir-resolved"
+                className="block text-xs font-semibold text-ink-muted mb-1"
+              >
+                Resolved at (optional)
               </label>
               <input
+                id="pir-resolved"
                 type="datetime-local"
                 value={resolvedAt}
                 onChange={(e) => setResolvedAt(e.target.value)}
-                className="w-full rounded-lg border border-blue-200 px-2.5 py-2 text-xs tabular-nums focus:border-blue-600 focus:outline-none"
+                className="min-h-[44px] w-full rounded-sm border border-line-strong bg-surface px-2.5 py-2 text-xs tabular-nums text-ink focus:border-accent focus:outline-none"
               />
             </div>
           </div>
 
-          {error && (
-            <div className="rounded-lg border border-blue-700 bg-blue-50 px-3 py-2 text-xs font-medium text-blue-900">
-              {error}
-            </div>
-          )}
-
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-blue-100">
+          <div className="flex items-center justify-end gap-2.5 pt-2">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-blue-200 bg-white px-4 py-2 text-xs font-medium text-blue-800 hover:bg-blue-50"
+              className="tb-interactive min-h-[44px] rounded-md border border-line-strong bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-surface-subtle"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              className="tb-interactive min-h-[44px] rounded-md bg-accent px-5 py-2 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-50"
             >
-              {submitting ? "Creating PIR..." : "Create & Assign Teams"}
+              {submitting ? "Creating PIR…" : "Create and assign teams"}
             </button>
           </div>
         </form>
