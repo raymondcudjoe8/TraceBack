@@ -1,0 +1,161 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Structured with portable column types so migrating from SQLite to PostgreSQL
+// only requires changing provider = "postgresql" and updating DATABASE_URL.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String           @id @default(cuid())
+  name             String
+  email            String           @unique
+  role             String           // Incident Manager | Network | Database | Cloud Infrastructure | Engineering | Operations | Support
+  avatarColor      String           @default("#1d4ed8")
+  createdAt        DateTime         @default(now())
+  incidentsLead    Incident[]       @relation("IncidentLead")
+  incidentsManaged Incident[]       @relation("IncidentManager")
+  teamAssignments  TeamAssignment[] @relation("TeamAssignee")
+  timelineEvents   TimelineEvent[]
+  comments         Comment[]        @relation("CommentAuthor")
+  resolvedComments Comment[]        @relation("CommentResolver")
+  signOffs         SignOff[]
+  actionItems      ActionItem[]
+}
+
+model Incident {
+  id                   String           @id @default(cuid())
+  incidentKey          String           @unique
+  title                String
+  status               String           @default("DRAFT") // DRAFT | IN_REVIEW | FINALIZED
+  severity             String           // SEV-1 | SEV-2 | SEV-3 | SEV-4
+  rootCauseCategory    String           @default("Other")
+  affectedServices     String           @default("[]") // JSON string[]
+  templateType         String           @default("STANDARD") // STANDARD | DEPLOYMENT | INFRASTRUCTURE
+  occurredAt           DateTime
+  detectedAt           DateTime
+  resolvedAt           DateTime?
+  executiveSummary     String           @default("")
+  userImpact           String           @default("")
+  detectionMethod      String           @default("")
+  primaryRootCause     String           @default("")
+  contributingFactors  String           @default("")
+  fiveWhys             String           @default("[]") // JSON FiveWhyItem[]
+  wentWell             String           @default("")
+  couldBeImproved      String           @default("")
+  gotLucky             String           @default("")
+  leadId               String?
+  lead                 User?            @relation("IncidentLead", fields: [leadId], references: [id], onDelete: SetNull)
+  incidentManagerId    String?
+  incidentManager      User?            @relation("IncidentManager", fields: [incidentManagerId], references: [id], onDelete: SetNull)
+  managerReviewNotes   String           @default("")
+  submittedForReviewAt DateTime?
+  finalizedAt          DateTime?
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+  teamAssignments      TeamAssignment[]
+  timelineEvents       TimelineEvent[]
+  comments             Comment[]
+  signOffs             SignOff[]
+  actionItems          ActionItem[]
+
+  @@index([status, severity])
+  @@index([occurredAt])
+}
+
+model TeamAssignment {
+  id                        String    @id @default(cuid())
+  incidentId                String
+  incident                  Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  teamName                  String    // Network | Database | Cloud Infrastructure | Engineering | Operations | Support
+  assigneeId                String?
+  assignee                  User?     @relation("TeamAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  status                    String    @default("ASSIGNED") // ASSIGNED | IN_PROGRESS | SUBMITTED | APPROVED | REVISION_REQUESTED
+  whatHappened              String    @default("")
+  mitigationTaken           String    @default("")
+  preventiveRecommendations String    @default("")
+  managerFeedback           String    @default("")
+  submittedAt               DateTime?
+  reviewedAt                DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  @@unique([incidentId, teamName])
+  @@index([incidentId, status])
+}
+
+model TimelineEvent {
+  id          String    @id @default(cuid())
+  incidentId  String
+  incident    Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  timestamp   DateTime
+  eventType   String    // ALERT | STATUS_CHANGE | ACTION | NOTE | COMMUNICATION | MITIGATION
+  source      String    @default("Manual")
+  description String
+  authorName  String
+  authorId    String?
+  author      User?     @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime  @default(now())
+  comments    Comment[]
+
+  @@index([incidentId, timestamp])
+}
+
+model Comment {
+  id              String         @id @default(cuid())
+  incidentId      String
+  incident        Incident       @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  authorId        String
+  author          User           @relation("CommentAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  targetType      String         // SECTION | TIMELINE_EVENT
+  targetSection   String?        // SUMMARY | IMPACT | RCA | RETRO
+  timelineEventId String?
+  timelineEvent   TimelineEvent? @relation(fields: [timelineEventId], references: [id], onDelete: Cascade)
+  body            String
+  resolved        Boolean        @default(false)
+  resolvedById    String?
+  resolvedBy      User?          @relation("CommentResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([incidentId, targetType])
+}
+
+model SignOff {
+  id         String    @id @default(cuid())
+  incidentId String
+  incident   Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  team       String    // Engineering | Operations | Support | Network | Database | Cloud Infrastructure
+  status     String    @default("PENDING") // PENDING | APPROVED | CHANGES_REQUESTED
+  note       String    @default("")
+  signedAt   DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([incidentId, team])
+}
+
+model ActionItem {
+  id            String    @id @default(cuid())
+  incidentId    String
+  incident      Incident  @relation(fields: [incidentId], references: [id], onDelete: Cascade)
+  title         String
+  description   String    @default("")
+  sourceSection String    @default("GENERAL") // SUMMARY | IMPACT | RCA | RETRO | TIMELINE | TEAM | GENERAL
+  ownerId       String?
+  owner         User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  priority      String    @default("P1") // P0 | P1 | P2 | P3
+  status        String    @default("OPEN") // OPEN | IN_PROGRESS | BLOCKED | VERIFIED
+  dueDate       DateTime
+  verifiedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, dueDate])
+  @@index([ownerId])
+}
