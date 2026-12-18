@@ -5,7 +5,7 @@ generator client {
 // Structured with portable column types so migrating from SQLite to PostgreSQL
 // only requires changing provider = "postgresql" and updating DATABASE_URL.
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

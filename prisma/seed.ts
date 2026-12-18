@@ -3,13 +3,11 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
-  await prisma.comment.deleteMany();
-  await prisma.signOff.deleteMany();
-  await prisma.teamAssignment.deleteMany();
-  await prisma.actionItem.deleteMany();
-  await prisma.timelineEvent.deleteMany();
-  await prisma.incident.deleteMany();
-  await prisma.user.deleteMany();
+  const existingUsers = await prisma.user.count();
+  if (existingUsers > 0) {
+    console.log("Database already seeded, skipping.");
+    return;
+  }
 
   const [maya, priya, devon, marcus, liam] = await Promise.all([
     prisma.user.create({

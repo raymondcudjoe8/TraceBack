@@ -6,6 +6,8 @@ import {
   type FiveWhyItem,
 } from "@/lib/types";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: NextRequest,
   context: { params: Promise<{ id: string }> }
